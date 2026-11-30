@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\User;
 use App\Enum\UserRole;
+use App\Service\SubscriptionService;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
@@ -18,8 +19,10 @@ use Symfony\Component\Validator\Constraints\Length;
 
 class UserCrudController extends AbstractCrudController
 {
-    public function __construct(private readonly UserPasswordHasherInterface $passwordHasher)
-    {
+    public function __construct(
+        private readonly UserPasswordHasherInterface $passwordHasher,
+        private readonly SubscriptionService $subscriptionService,
+    ) {
     }
 
     public static function getEntityFqcn(): string
@@ -70,6 +73,10 @@ class UserCrudController extends AbstractCrudController
         }
 
         parent::persistEntity($entityManager, $entityInstance);
+
+        if ($entityInstance instanceof User) {
+            $this->provisionSubscription($entityInstance);
+        }
     }
 
     public function updateEntity(EntityManagerInterface $entityManager, object $entityInstance): void
@@ -79,6 +86,10 @@ class UserCrudController extends AbstractCrudController
         }
 
         parent::updateEntity($entityManager, $entityInstance);
+
+        if ($entityInstance instanceof User) {
+            $this->provisionSubscription($entityInstance);
+        }
     }
 
     public function deleteEntity(EntityManagerInterface $entityManager, object $entityInstance): void
@@ -98,6 +109,19 @@ class UserCrudController extends AbstractCrudController
         }
 
         parent::deleteEntity($entityManager, $entityInstance);
+    }
+
+    private function provisionSubscription(User $user): void
+    {
+        $subscription = $this->subscriptionService->provisionDefaultForClient($user);
+
+        if (null !== $subscription) {
+            $this->addFlash('success', sprintf(
+                'Un abonnement « %s » a été activé pour %s.',
+                $subscription->getPlan()?->getName() ?? 'Découverte',
+                $user->getFullName(),
+            ));
+        }
     }
 
     private function hashPlainPassword(User $user): void
