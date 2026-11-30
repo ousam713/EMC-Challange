@@ -52,6 +52,10 @@ class Reservation
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Copy $heldCopy = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Loan $fulfilledLoan = null;
 
     public function __construct()
@@ -139,12 +143,17 @@ class Reservation
         return $this->readyUntil;
     }
 
+    public function getHeldCopy(): ?Copy
+    {
+        return $this->heldCopy;
+    }
+
     public function getFulfilledLoan(): ?Loan
     {
         return $this->fulfilledLoan;
     }
 
-    public function markReady(\DateTimeImmutable $readyUntil): void
+    public function markReady(\DateTimeImmutable $readyUntil, ?Copy $heldCopy = null): void
     {
         if (ReservationStatus::WAITING !== $this->status) {
             throw new InvalidStateTransitionException('Seule une réservation en attente peut être marquée prête.');
@@ -153,6 +162,9 @@ class Reservation
         $this->status = ReservationStatus::READY;
         $this->readyAt = new \DateTimeImmutable();
         $this->readyUntil = $readyUntil;
+        if (null !== $heldCopy) {
+            $this->heldCopy = $heldCopy;
+        }
     }
 
     public function fulfill(Loan $loan): void
@@ -163,6 +175,17 @@ class Reservation
 
         $this->status = ReservationStatus::FULFILLED;
         $this->fulfilledLoan = $loan;
+        if (null !== $loan->getCopy()) {
+            $this->heldCopy = $loan->getCopy();
+        }
+    }
+
+    public function releaseCopy(): ?Copy
+    {
+        $copy = $this->heldCopy;
+        $this->heldCopy = null;
+
+        return $copy;
     }
 
     public function cancel(): void

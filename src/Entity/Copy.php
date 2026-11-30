@@ -170,6 +170,24 @@ class Copy
         $this->status = CopyStatus::RESERVED_HOLD;
     }
 
+    public function releaseHold(): void
+    {
+        if (CopyStatus::RESERVED_HOLD !== $this->status) {
+            throw InvalidCopyTransitionException::from($this->status, CopyStatus::AVAILABLE);
+        }
+
+        $this->status = CopyStatus::AVAILABLE;
+    }
+
+    public function completeTransfer(): void
+    {
+        if (CopyStatus::IN_TRANSIT !== $this->status) {
+            throw InvalidCopyTransitionException::from($this->status, CopyStatus::AVAILABLE);
+        }
+
+        $this->status = CopyStatus::AVAILABLE;
+    }
+
     public function markInTransit(): void
     {
         if (!\in_array($this->status, [CopyStatus::AVAILABLE, CopyStatus::RESERVED_HOLD], true)) {
