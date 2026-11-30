@@ -94,4 +94,11 @@ class LoanRequestStatusHistory
     {
         return $this->createdAt;
     }
+
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
+    {
+        $this->createdAt = $createdAt;
+
+        return $this;
+    }
 }

@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
+#[ORM\HasLifecycleCallbacks]
 #[ORM\Index(name: 'idx_reservation_queue', columns: ['edition_id', 'library_id', 'status', 'queue_position'])]
 class Reservation
 {

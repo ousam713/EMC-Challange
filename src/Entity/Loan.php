@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
+#[ORM\HasLifecycleCallbacks]
 #[ORM\Index(name: 'idx_loan_client_status', columns: ['client_id', 'status'])]
 #[ORM\Index(name: 'idx_loan_copy_status', columns: ['copy_id', 'status'])]
 #[ORM\Index(name: 'idx_loan_due_at', columns: ['due_at'])]

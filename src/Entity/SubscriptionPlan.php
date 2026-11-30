@@ -8,6 +8,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
+#[ORM\HasLifecycleCallbacks]
 #[UniqueEntity(fields: ['name'], message: 'Ce nom de formule est déjà utilisé.')]
 class SubscriptionPlan
 {

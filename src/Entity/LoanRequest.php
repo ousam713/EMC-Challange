@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
+#[ORM\HasLifecycleCallbacks]
 #[ORM\Index(name: 'idx_loan_request_client_status', columns: ['client_id', 'status'])]
 #[ORM\Index(name: 'idx_loan_request_edition_status', columns: ['edition_id', 'status'])]
 #[ORM\Index(name: 'idx_loan_request_requested_at', columns: ['requested_at'])]
@@ -141,6 +142,13 @@ class LoanRequest
     public function getProcessedAt(): ?\DateTimeImmutable
     {
         return $this->processedAt;
+    }
+
+    public function setProcessedAt(?\DateTimeImmutable $processedAt): static
+    {
+        $this->processedAt = $processedAt;
+
+        return $this;
     }
 
     public function getPickupExpiresAt(): ?\DateTimeImmutable

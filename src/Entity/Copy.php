@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
+#[ORM\HasLifecycleCallbacks]
 class Copy
 {
     use TimestampableTrait;
@@ -36,7 +37,7 @@ class Copy
     #[ORM\Column(length: 20, enumType: CopyStatus::class)]
     private CopyStatus $status = CopyStatus::AVAILABLE;
 
-    #[ORM\Column(length: 20, enumType: CopyCondition::class)]
+    #[ORM\Column(name: 'item_condition', length: 20, enumType: CopyCondition::class)]
     private CopyCondition $condition = CopyCondition::GOOD;
 
     #[ORM\Column(length: 64, nullable: true)]
