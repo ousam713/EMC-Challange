@@ -38,6 +38,8 @@ erDiagram
 
     LOAN_REQUEST ||--o{ LOAN_REQUEST_STATUS_HISTORY : "historise"
     LOAN_REQUEST ||--o| LOAN : "aboutit à"
+    LOAN_REQUEST ||--o| COPY : "exemplaire affecté"
+    RESERVATION ||--o| COPY : "exemplaire mis de côté"
     COPY ||--o{ LOAN : "est prêté"
     LOAN ||--o{ LOAN_RENEWAL : "est prolongé"
     LOAN ||--o{ PENALTY : "génère"
@@ -105,8 +107,10 @@ erDiagram
         int client_id
         int edition_id
         int requested_library_id
+        int assigned_copy_id
         string status
         datetime requested_at
+        datetime pickup_expires_at
     }
     LOAN {
         int id
@@ -122,6 +126,7 @@ erDiagram
         int client_id
         int edition_id
         int library_id
+        int held_copy_id
         string status
         int queue_position
         datetime ready_until
@@ -168,11 +173,11 @@ Un seul `User` avec un champ `role` (`admin`, `librarian`, `client`) évite troi
 
 ### 3.4 Demandes, prêts et historique
 
-`LoanRequest` porte un statut dénormalisé pour les listes et un historique append-only (`LoanRequestStatusHistory`) pour l'audit. Un `Loan` référence l'exemplaire réellement prêté, l'adhérent, les dates et éventuellement la demande d'origine. Les prolongations sont tracées dans `LoanRenewal`.
+`LoanRequest` porte un statut dénormalisé pour les listes et un historique append-only (`LoanRequestStatusHistory`) pour l'audit. À l'approbation, `assigned_copy_id` mémorise l'exemplaire mis de côté pour cette demande : la remise, l'annulation et l'expiration savent ainsi quel exemplaire libérer. Un `Loan` référence l'exemplaire réellement prêté, l'adhérent, les dates et éventuellement la demande d'origine. Les prolongations sont tracées dans `LoanRenewal`.
 
 ### 3.5 Réservations
 
-La réservation porte sur l'**édition** et sur un **site de retrait**. La file est ordonnée par `created_at ASC, id ASC`, matérialisée par `queue_position`. `ready_until` stocke l'échéance de retrait lorsqu'un exemplaire est mis de côté (`reserved_hold`). Cette modélisation permet au retour d'un exemplaire de servir le premier adhérent en attente.
+La réservation porte sur l'**édition** et sur un **site de retrait**. La file est ordonnée par `created_at ASC, id ASC`, matérialisée par `queue_position`. `held_copy_id` référence l'exemplaire mis de côté et `ready_until` stocke l'échéance de retrait (`reserved_hold`). Cette modélisation permet au retour d'un exemplaire de servir le premier adhérent en attente, puis de libérer ou réaffecter le même exemplaire à l'expiration.
 
 ### 3.6 Pénalités et transferts
 

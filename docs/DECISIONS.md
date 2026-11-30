@@ -84,6 +84,77 @@ Avec `Author` et `EditionContribution`. Une contribution relie une édition à u
 
 Le niveau 4 appliquera une politique de fusion prudente : compléter uniquement les champs vides, ne jamais écraser une valeur saisie manuellement sans confirmation, et présenter les différences au bibliothécaire avant enregistrement. Les ISBN manquants ou invalides sont rejetés avec un message explicite. Cette décision sera détaillée au niveau 4.
 
+
+## Niveau 2 — décisions de règles métier
+
+### Décision 10 — Charge active d'un adhérent
+
+**Décision.** La charge active compte les prêts `active`/`overdue`, les demandes `approved` (exemplaire mis de côté) et les réservations `ready` (exemplaire prêt à retirer). Une demande `pending` et une réservation `waiting` ne consomment pas le plafond.
+
+**Pourquoi.** Un exemplaire réservé mais non retiré reste indisponible pour les autres : il doit compter dans le plafond, sinon un adhérent peut immobiliser plus d'exemplaires que sa formule ne le permet.
+
+### Décision 11 — Approbation d'une demande
+
+**Décision.** L'approbation exige un exemplaire `available` au site demandé. Le service verrouille la ligne (`PESSIMISTIC_WRITE`), passe l'exemplaire à `reserved_hold`, l'affecte à la demande (`assigned_copy_id`) et fixe `pickup_expires_at = now + hold_days`. L'adhérent doit rester actif, abonné et sans pénalité impayée.
+
+**Pourquoi.** Le verrou empêche deux bibliothécaires d'affecter le même dernier exemplaire. L'affectation explicite rend la remise et l'annulation fiables.
+
+### Décision 12 — Prolongations
+
+**Décision.** Une prolongation est refusée si le prêt n'est pas `active`, si la formule l'interdit, si `renewal_count >= max_renewals`, si une réservation `waiting` ou `ready` existe sur l'édition au site de retrait, ou si l'adhérent a une pénalité impayée. Sinon `due_at += renewal_days`, `renewal_count += 1` et une ligne `LoanRenewal` est créée.
+
+**Pourquoi.** Le document doit revenir dès qu'un autre adhérent l'attend ; l'historique des prolongations reste auditable.
+
+### Décision 13 — Pénalités de retard
+
+**Décision.** Un prêt devient `overdue` lorsque `due_at < now`. Le nombre de jours de retard est arrondi au jour supérieur (`ceil`). La pénalité vaut `jours × penalty_per_late_day_cents` et n'est créée qu'une fois par prêt (`loan_id` + type `late`). Les pénalités perdu/abîmé sont saisies manuellement.
+
+**Pourquoi.** L'arrondi supérieur est simple à expliquer au guichet et la contrainte d'idempotence permet de relancer la commande sans doublon.
+
+### Décision 14 — File de réservation
+
+**Décision.** La file est ordonnée par `reserved_at ASC, id ASC`. La position est recalculée après chaque insertion, annulation, expiration ou honoration. Au retour d'un exemplaire, le premier `waiting` passe à `ready`, l'exemplaire à `reserved_hold` et `ready_until = now + hold_days`. À l'expiration, l'exemplaire est proposé au suivant ou remis `available`.
+
+**Pourquoi.** La file matérialisée donne une position lisible en interface tout en gardant l'ordre chronologique comme source de vérité.
+
+### Décision 15 — Transferts et disponibilité
+
+**Décision.** Un exemplaire avec un transfert `requested`, `approved` ou `in_transit` est exclu des requêtes de disponibilité. Il passe `in_transit` à l'expédition et `available` à la réception, dans la bibliothèque de destination.
+
+**Pourquoi.** Un exemplaire en cours de transfert ne doit être ni prêté au site d'origine ni proposé au site d'arrivée avant réception.
+
+### Décision 16 — Commandes planifiées
+
+**Décision.** Trois commandes idempotentes et testables en `--dry-run` : `app:loans:mark-overdue`, `app:reservations:expire`, `app:requests:expire-approvals`. Les actions système utilisent un acteur `null` dans l'historique.
+
+**Pourquoi.** Aucun identifiant utilisateur codé en dur ; les traitements peuvent être rejoués sans effet de bord.
+
+### Décision 17 — Tests
+
+**Décision.** Tests unitaires des transitions d'entités et de `LoanPolicy`, tests d'intégration des services sur une base MySQL dédiée `mediatheque_test`, et tests fonctionnels de sécurité/connexion. La base de test est créée par `docker/mysql/init/01-test-database.sql`.
+
+**Pourquoi.** Les règles critiques (plafond, file, prolongation, pénalité, transfert) sont vérifiées sur le même moteur que la production.
+
+## Niveau 3 — décisions de produit
+
+### Décision 18 — Interface volontairement simple
+
+**Décision.** Les espaces adhérent et bibliothécaire utilisent un gabarit Twig commun en HTML simple et une feuille de style neutre (blanc, gris, bordures), sans Bootstrap ni AdminLTE. EasyAdmin reste le back-office des comptes, formules, réglages et catalogue.
+
+**Pourquoi.** Le sujet valorise les règles et les tests ; une interface lisible et rapide à maintenir suffit, sans dépendance front supplémentaire.
+
+### Décision 19 — Recherche
+
+**Décision.** La recherche porte sur le titre de l'édition, le titre de l'œuvre, l'ISBN, l'auteur, l'éditeur, la catégorie et les étiquettes. Des filtres bibliothèque et catégorie sont disponibles ; la pagination est de 10 résultats pour l'adhérent et 20 pour le bibliothécaire.
+
+**Pourquoi.** Corrige la limite du projet Laravel qui ne cherchait que par titre.
+
+### Décision 20 — Statistiques
+
+**Décision.** Les statistiques sont calculées sur une période et éventuellement un site : prêts, taux de retard, adhérents actifs, durée moyenne, taux de rotation, documents les plus empruntés, documents jamais empruntés et activité par site. Les exports `.xlsx` sont reportés.
+
+**Pourquoi.** Les métriques du sujet sont couvertes sans ajouter une dépendance de génération de fichiers.
+
 ## Journal du 2026-11-30
 
 1. Choix du sujet 4 et lecture du cahier des charges.

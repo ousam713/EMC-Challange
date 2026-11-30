@@ -4,13 +4,13 @@ Application de gestion d'un réseau de deux médiathèques, développée pour le
 
 ## État d'avancement
 
-**Niveau 1 terminé** : modèle de données, migration MySQL, données de démonstration réalistes et back-office.
+**Niveaux 1 à 3 terminés** : modèle de données, back-office, services métier testés, espaces adhérent et bibliothécaire, recherche et statistiques.
 
 | Niveau | Sujet | État |
 |---|---|---|
 | 1 | Modéliser | Terminé |
-| 2 | Faire respecter les règles | À venir |
-| 3 | En faire un produit | À venir |
+| 2 | Faire respecter les règles | Terminé |
+| 3 | En faire un produit | Terminé |
 | 4 | Ouvrir sur Open Library | À venir |
 | 5 | Livrer avec Docker et `INSTALL.md` | À venir |
 
@@ -33,7 +33,10 @@ docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
 
 Ouvrir ensuite :
 
-- Back-office : <http://127.0.0.1:8080/login>
+- Connexion : <http://127.0.0.1:8080/login>
+- Espace adhérent : <http://127.0.0.1:8080/client/dashboard>
+- Espace bibliothécaire : <http://127.0.0.1:8080/librarian/dashboard>
+- Back-office : <http://127.0.0.1:8080/admin>
 
 ### Comptes de démonstration
 
@@ -44,7 +47,7 @@ Ouvrir ensuite :
 | Bibliothécaire | `librarian2@mediatheque.test` | `password` |
 | Adhérent | `client001@mediatheque.test` | `password` |
 
-Les adhérents peuvent se connecter, mais leur espace personnel arrive au niveau 3 ; le back-office est réservé aux rôles administrateur et bibliothécaire.
+Les adhérents disposent de leur espace personnel ; le back-office des comptes, formules et réglages reste réservé au rôle administrateur. Certains comptes de démonstration sont désactivés : la connexion est alors refusée.
 
 ## Ce qui fonctionne au niveau 1
 
@@ -56,10 +59,20 @@ Les adhérents peuvent se connecter, mais leur espace personnel arrive au niveau
 - Connexion sécurisée et accès au back-office selon le rôle.
 - Données de démonstration : 2 bibliothèques, 175 éditions, 608 exemplaires, 120 adhérents, 325 prêts, 455 demandes, 65 réservations, 25 pénalités et 15 transferts.
 
+## Ce qui fonctionne aux niveaux 2 et 3
+
+- Règles de prêt : compte actif, abonnement en cours, plafond de la formule, pénalité impayée, exemplaire disponible et absence de doublon.
+- Demandes d'emprunt : création, approbation avec affectation d'un exemplaire, refus, annulation, remise et retour.
+- Réservations : file FIFO par édition et bibliothèque, mise de côté de 5 jours, expiration et proposition au réservant suivant.
+- Prolongations conditionnelles, pénalités de retard idempotentes, exemplaires perdus ou abîmés.
+- Transferts entre les deux sites avec exclusion de la disponibilité pendant le transport.
+- Espace adhérent : tableau de bord, catalogue et recherche, demande, réservation, historique et profil.
+- Espace bibliothécaire : tableau de bord, demandes, prêts, réservations, transferts, catalogue et historique des adhérents.
+- Statistiques : prêts, taux de retard, adhérents actifs, durée moyenne, rotation, documents les plus et jamais empruntés, activité par site.
+- Commandes planifiées : `app:loans:mark-overdue`, `app:reservations:expire`, `app:requests:expire-approvals`.
+
 ## Prochaines étapes
 
-- **Niveau 2** : services métier et tests — plafond de prêts par formule, réservations FIFO, prolongations conditionnelles, pénalités, exemplaires perdus ou abîmés.
-- **Niveau 3** : espace adhérent, catalogue public avec recherche, statistiques.
 - **Niveau 4** : import Open Library à l'unité et par lot.
 - **Niveau 5** : `INSTALL.md` et environnement Docker finalisé.
 
@@ -81,9 +94,23 @@ docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
 # Lister les routes
 docker compose exec php php bin/console debug:router
 
-# Lancer les tests (niveau 2)
-docker compose exec php php bin/phpunit
+# Créer la base de test (une fois)
+docker compose exec mysql mysql -uroot -proot -e \
+  "CREATE DATABASE IF NOT EXISTS mediatheque_test; GRANT ALL ON mediatheque_test.* TO 'app'@'%';"
+
+# Lancer les tests
+php bin/phpunit
 ```
+
+## Tâches planifiées
+
+```cron
+0 2 * * * php bin/console app:loans:mark-overdue
+15 2 * * * php bin/console app:reservations:expire
+30 2 * * * php bin/console app:requests:expire-approvals
+```
+
+Chaque commande accepte `--dry-run` et peut être relancée sans créer de doublon.
 
 ## Convention de commits
 
