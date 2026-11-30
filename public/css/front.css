@@ -48,6 +48,10 @@ nav.site-nav a:hover {
     text-decoration: underline;
 }
 
+nav.site-nav .site-user {
+    color: #6b6b6b;
+}
+
 main {
     max-width: 1100px;
     margin: 1.5rem auto;

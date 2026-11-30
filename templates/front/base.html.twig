@@ -29,6 +29,7 @@
                         <a href="{{ path('admin') }}">Back-office</a>
                         <a href="{{ path('admin_statistics') }}">Statistiques</a>
                     {% endif %}
+                    <span class="site-user">{{ app.user.fullName }} ({{ app.user.role.label }})</span>
                     <a href="{{ path('profile_show') }}">Mon profil</a>
                     <a href="{{ path('app_logout') }}">Déconnexion</a>
                 </nav>
