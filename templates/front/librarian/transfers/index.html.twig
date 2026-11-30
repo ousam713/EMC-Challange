@@ -1,0 +1,59 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Transferts — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1>Transferts entre sites</h1>
+
+    <h2>Demander un transfert</h2>
+    <form class="filters" method="post" action="{{ path('librarian_transfers_create') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('create_transfer') }}">
+        <input type="number" name="copy_id" placeholder="N° d'exemplaire" required>
+        <select name="to_library_id">
+            {% for library in libraries %}
+                <option value="{{ library.id }}">{{ library.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Créer</button>
+    </form>
+
+    {% if transfers is empty %}
+        <div class="empty">Aucun transfert.</div>
+    {% else %}
+        <table>
+            <thead><tr><th>#</th><th>Exemplaire</th><th>De</th><th>Vers</th><th>Demandé le</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for transfer in transfers %}
+                <tr>
+                    <td>{{ transfer.id }}</td>
+                    <td>{{ transfer.copy ? transfer.copy.inventoryCode : '—' }}</td>
+                    <td>{{ transfer.fromLibrary ? transfer.fromLibrary.name : '—' }}</td>
+                    <td>{{ transfer.toLibrary ? transfer.toLibrary.name : '—' }}</td>
+                    <td>{{ transfer.requestedAt|date('d/m/Y') }}</td>
+                    <td>{% include 'front/_partials/status_badge.html.twig' with {status: transfer.status} %}</td>
+                    <td class="row-actions">
+                        {% if transfer.status.value == 'requested' %}
+                            <form class="inline" method="post" action="{{ path('librarian_transfers_transition', {id: transfer.id, action: 'approve'}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('transfer_' ~ transfer.id) }}"><button type="submit">Approuver</button>
+                            </form>
+                        {% elseif transfer.status.value == 'approved' %}
+                            <form class="inline" method="post" action="{{ path('librarian_transfers_transition', {id: transfer.id, action: 'ship'}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('transfer_' ~ transfer.id) }}"><button type="submit">Expédier</button>
+                            </form>
+                        {% elseif transfer.status.value == 'in_transit' %}
+                            <form class="inline" method="post" action="{{ path('librarian_transfers_transition', {id: transfer.id, action: 'receive'}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('transfer_' ~ transfer.id) }}"><button type="submit">Recevoir</button>
+                            </form>
+                        {% endif %}
+                        {% if transfer.status.value in ['requested', 'approved'] %}
+                            <form class="inline" method="post" action="{{ path('librarian_transfers_transition', {id: transfer.id, action: 'cancel'}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('transfer_' ~ transfer.id) }}"><button type="submit">Annuler</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

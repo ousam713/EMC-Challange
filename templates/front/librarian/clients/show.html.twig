@@ -1,0 +1,57 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}{{ client.fullName }} — Médiathèque{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('librarian_clients_index') }}">← Retour aux adhérents</a></p>
+
+    <h1>{{ client.fullName }}</h1>
+
+    <table>
+        <tbody>
+            <tr><th>Email</th><td>{{ client.email }}</td></tr>
+            <tr><th>Rôle</th><td>{{ client.role.label }}</td></tr>
+            <tr><th>Compte actif</th><td>{{ client.active ? 'Oui' : 'Non' }}</td></tr>
+            <tr><th>Dernière connexion</th><td>{{ client.lastLoginAt ? client.lastLoginAt|date('d/m/Y H:i') : '—' }}</td></tr>
+        </tbody>
+    </table>
+
+    <h2>Demandes</h2>
+    {% if requests is empty %}
+        <p class="muted">Aucune demande.</p>
+    {% else %}
+        <table>
+            <thead><tr><th>#</th><th>Édition</th><th>Date</th><th>Statut</th></tr></thead>
+            <tbody>
+            {% for request in requests %}
+                <tr>
+                    <td><a href="{{ path('librarian_requests_show', {id: request.id}) }}">{{ request.id }}</a></td>
+                    <td>{{ request.edition.title }}</td>
+                    <td>{{ request.requestedAt|date('d/m/Y') }}</td>
+                    <td>{% include 'front/_partials/status_badge.html.twig' with {status: request.status} %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <h2>Prêts</h2>
+    {% if loans is empty %}
+        <p class="muted">Aucun prêt.</p>
+    {% else %}
+        <table>
+            <thead><tr><th>#</th><th>Édition</th><th>Emprunté le</th><th>Échéance</th><th>Statut</th></tr></thead>
+            <tbody>
+            {% for loan in loans %}
+                <tr>
+                    <td>{{ loan.id }}</td>
+                    <td>{{ loan.copy.edition.title }}</td>
+                    <td>{{ loan.borrowedAt|date('d/m/Y') }}</td>
+                    <td>{{ loan.dueAt|date('d/m/Y') }}</td>
+                    <td>{% include 'front/_partials/status_badge.html.twig' with {status: loan.status} %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

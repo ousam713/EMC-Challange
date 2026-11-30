@@ -41,7 +41,7 @@ class LoanRequestVoter extends Voter
             self::VIEW => $isOwner || $isStaff,
             self::CANCEL => ($isOwner && RequestStatus::PENDING === $request->getStatus())
                 || ($isStaff && \in_array($request->getStatus(), [RequestStatus::PENDING, RequestStatus::APPROVED], true)),
-            self::PROCESS => $isStaff && RequestStatus::PENDING === $request->getStatus(),
+            self::PROCESS => $isStaff && \in_array($request->getStatus(), [RequestStatus::PENDING, RequestStatus::APPROVED], true),
             default => false,
         };
     }

@@ -1,0 +1,79 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Statistiques — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1>Statistiques</h1>
+
+    <form class="filters" method="get" action="{{ path('admin_statistics') }}">
+        <label for="library">Bibliothèque</label>
+        <select name="library" id="library">
+            <option value="">Réseau complet</option>
+            {% for library in libraries %}
+                <option value="{{ library.id }}" {% if library.id == libraryId %}selected{% endif %}>{{ library.name }}</option>
+            {% endfor %}
+        </select>
+        <label for="from">Du</label>
+        <input type="date" name="from" id="from" value="{{ from }}">
+        <label for="to">Au</label>
+        <input type="date" name="to" id="to" value="{{ to }}">
+        <button type="submit">Actualiser</button>
+    </form>
+
+    <div class="cards">
+        <div class="card"><div class="value">{{ period.loans }}</div><div class="label">Prêts</div></div>
+        <div class="card"><div class="value">{{ period.late_rate }} %</div><div class="label">Taux de retard</div></div>
+        <div class="card"><div class="value">{{ period.active_clients }}</div><div class="label">Adhérents actifs</div></div>
+        <div class="card"><div class="value">{{ period.average_duration }} j</div><div class="label">Durée moyenne</div></div>
+        <div class="card"><div class="value">{{ period.rotation }}</div><div class="label">Rotation réseau</div></div>
+        <div class="card"><div class="value">{{ period.copies }}</div><div class="label">Exemplaires</div></div>
+    </div>
+
+    <h2>Documents les plus empruntés</h2>
+    <table>
+        <thead><tr><th>Édition</th><th>Prêts</th></tr></thead>
+        <tbody>
+        {% for row in mostBorrowed %}
+            <tr><td>{{ row.title }}</td><td>{{ row.loans }}</td></tr>
+        {% else %}
+            <tr><td colspan="2">Aucun prêt sur la période.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Taux de rotation par édition</h2>
+    <table>
+        <thead><tr><th>Édition</th><th>Exemplaires</th><th>Prêts</th><th>Rotation</th></tr></thead>
+        <tbody>
+        {% for row in rotation %}
+            <tr><td>{{ row.edition.title }}</td><td>{{ row.copies }}</td><td>{{ row.loans }}</td><td>{{ row.rotation }}</td></tr>
+        {% else %}
+            <tr><td colspan="4">Aucune donnée.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Documents jamais empruntés</h2>
+    <table>
+        <thead><tr><th>Édition</th><th>ISBN</th></tr></thead>
+        <tbody>
+        {% for edition in neverBorrowed %}
+            <tr><td>{{ edition.title }}</td><td>{{ edition.isbn ?: '—' }}</td></tr>
+        {% else %}
+            <tr><td colspan="2">Toutes les éditions ont été empruntées.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Activité par site</h2>
+    <table>
+        <thead><tr><th>Bibliothèque</th><th>Prêts</th></tr></thead>
+        <tbody>
+        {% for row in activity %}
+            <tr><td>{{ row.name }}</td><td>{{ row.loans }}</td></tr>
+        {% else %}
+            <tr><td colspan="2">Aucune donnée.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

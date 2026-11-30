@@ -1,0 +1,11 @@
+{% if nbPages > 1 %}
+    <nav class="pagination">
+        {% for pageNumber in 1..nbPages %}
+            {% if pageNumber == currentPage %}
+                <span class="active">{{ pageNumber }}</span>
+            {% else %}
+                <a href="{{ path(route, params|merge({page: pageNumber})) }}">{{ pageNumber }}</a>
+            {% endif %}
+        {% endfor %}
+    </nav>
+{% endif %}

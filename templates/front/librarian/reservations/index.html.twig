@@ -1,0 +1,57 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Réservations — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1>Réservations</h1>
+
+    <form class="filters" method="get" action="{{ path('librarian_reservations_index') }}">
+        <select name="status">
+            <option value="">Tous les statuts</option>
+            {% for value in ['waiting', 'ready', 'fulfilled', 'cancelled', 'expired'] %}
+                <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ value }}</option>
+            {% endfor %}
+        </select>
+        <select name="library">
+            <option value="">Toutes les bibliothèques</option>
+            {% for library in libraries %}
+                <option value="{{ library.id }}" {% if library.id == libraryId %}selected{% endif %}>{{ library.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filtrer</button>
+    </form>
+
+    {% if reservations is empty %}
+        <div class="empty">Aucune réservation.</div>
+    {% else %}
+        <table>
+            <thead><tr><th>#</th><th>Édition</th><th>Adhérent</th><th>Bibliothèque</th><th>Position</th><th>Statut</th><th>Exemplaire</th><th>Retrait avant</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for reservation in reservations %}
+                <tr>
+                    <td>{{ reservation.id }}</td>
+                    <td>{{ reservation.edition.title }}</td>
+                    <td><a href="{{ path('librarian_clients_show', {id: reservation.client.id}) }}">{{ reservation.client.fullName }}</a></td>
+                    <td>{{ reservation.library.name }}</td>
+                    <td>{{ reservation.queuePosition }}</td>
+                    <td>{% include 'front/_partials/status_badge.html.twig' with {status: reservation.status} %}</td>
+                    <td>{{ reservation.heldCopy ? reservation.heldCopy.inventoryCode : '—' }}</td>
+                    <td>{{ reservation.readyUntil ? reservation.readyUntil|date('d/m/Y') : '—' }}</td>
+                    <td class="row-actions">
+                        {% if reservation.status.value == 'ready' %}
+                            <form class="inline" method="post" action="{{ path('librarian_reservations_fulfil', {id: reservation.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('fulfil_reservation_' ~ reservation.id) }}">
+                                <button type="submit">Remettre</button>
+                            </form>
+                            <form class="inline" method="post" action="{{ path('librarian_reservations_expire', {id: reservation.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('expire_reservation_' ~ reservation.id) }}">
+                                <button type="submit">Expirer</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

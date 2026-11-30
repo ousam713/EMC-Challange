@@ -5,6 +5,7 @@ namespace App\Tests\Service;
 use App\Entity\Library;
 use App\Entity\Loan;
 use App\Entity\LoanRequest;
+use App\Entity\Penalty;
 use App\Entity\Reservation;
 use App\Entity\User;
 use App\Enum\CopyStatus;
@@ -18,6 +19,7 @@ use App\Exception\LoanLimitReachedException;
 use App\Exception\NoCopyAvailableException;
 use App\Exception\RenewalForbiddenException;
 use App\Exception\SubscriptionExpiredException;
+use App\Exception\UnpaidPenaltyException;
 use App\Repository\PenaltyRepository;
 use App\Service\LoanRequestService;
 use App\Service\LoanService;
@@ -273,6 +275,41 @@ class CirculationServiceTest extends DatabaseTestCase
         self::assertSame(1, $stats['loans']);
         self::assertSame(1, $stats['active_clients']);
         self::assertCount(1, $this->service(StatisticsService::class)->mostBorrowed($from, $to));
+    }
+
+
+    public function testUnpaidPenaltyBlocksNewRequest(): void
+    {
+        $client = $this->subscribedClient();
+        ['edition' => $edition] = $this->createEditionWithCopy($this->library);
+
+        $penalty = (new Penalty())
+            ->setClient($client)
+            ->setType(PenaltyType::LATE)
+            ->setAmountCents(500)
+            ->setReason('Retard');
+        $this->persist($penalty);
+        $this->flush();
+
+        $this->expectException(UnpaidPenaltyException::class);
+        $this->loanRequests()->request($client, $edition, $this->library);
+    }
+
+    public function testReadyReservationCanBeConvertedToLoan(): void
+    {
+        $client = $this->subscribedClient();
+        ['edition' => $edition, 'copy' => $copy] = $this->createEditionWithCopy($this->library);
+
+        $reservation = $this->reservations()->reserve($client, $edition, $this->library);
+        $copy->markReservedHold();
+        $reservation->markReady((new \DateTimeImmutable())->modify('+5 days'), $copy);
+        $this->flush();
+
+        $loan = $this->loans()->checkoutReservation($reservation, $this->librarian);
+
+        self::assertSame($copy, $loan->getCopy());
+        self::assertSame(CopyStatus::BORROWED, $copy->getStatus());
+        self::assertSame(ReservationStatus::FULFILLED, $reservation->getStatus());
     }
 
     private function subscribedClient(int $maxLoans = 2, bool $active = true): User

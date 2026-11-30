@@ -1,0 +1,35 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Mes réservations — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1>Mes réservations</h1>
+
+    {% if reservations is empty %}
+        <div class="empty">Aucune réservation. <a href="{{ path('client_books_index') }}">Parcourir le catalogue</a>.</div>
+    {% else %}
+        <table>
+            <thead><tr><th>Édition</th><th>Bibliothèque</th><th>Position</th><th>Statut</th><th>Prête depuis</th><th>À retirer avant</th><th></th></tr></thead>
+            <tbody>
+            {% for reservation in reservations %}
+                <tr>
+                    <td><a href="{{ path('client_books_show', {id: reservation.edition.id}) }}">{{ reservation.edition.title }}</a></td>
+                    <td>{{ reservation.library.name }}</td>
+                    <td>{{ reservation.queuePosition }}</td>
+                    <td>{% include 'front/_partials/status_badge.html.twig' with {status: reservation.status} %}</td>
+                    <td>{{ reservation.readyAt ? reservation.readyAt|date('d/m/Y') : '—' }}</td>
+                    <td>{{ reservation.readyUntil ? reservation.readyUntil|date('d/m/Y') : '—' }}</td>
+                    <td>
+                        {% if reservation.status.value in ['waiting', 'ready'] %}
+                            <form class="inline" method="post" action="{{ path('client_reservations_cancel', {id: reservation.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('cancel_reservation_' ~ reservation.id) }}">
+                                <button type="submit">Annuler</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
