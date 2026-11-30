@@ -145,7 +145,7 @@ class Copy
 
     public function markLoaned(): void
     {
-        if (CopyStatus::AVAILABLE !== $this->status) {
+        if (!\in_array($this->status, [CopyStatus::AVAILABLE, CopyStatus::RESERVED_HOLD], true)) {
             throw InvalidCopyTransitionException::from($this->status, CopyStatus::BORROWED);
         }
 

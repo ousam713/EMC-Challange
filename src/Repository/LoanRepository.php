@@ -162,7 +162,6 @@ class LoanRepository extends ServiceEntityRepository
     public function averageDurationInPeriod(\DateTimeImmutable $from, \DateTimeImmutable $to, ?Library $library = null): array
     {
         $qb = $this->createQueryBuilder('l')
-            ->select('COUNT(l.id) AS total, SUM(TIMESTAMPDIFF(DAY, l.borrowedAt, l.returnedAt)) AS days')
             ->andWhere('l.returnedAt IS NOT NULL')
             ->andWhere('l.borrowedAt >= :from')
             ->andWhere('l.borrowedAt < :to')
@@ -173,11 +172,23 @@ class LoanRepository extends ServiceEntityRepository
             $qb->andWhere('l.pickupLibrary = :library')->setParameter('library', $library);
         }
 
-        $row = $qb->getQuery()->getSingleResult();
+        $total = 0;
+        $seconds = 0;
+
+        /** @var Loan $loan */
+        foreach ($qb->getQuery()->getResult() as $loan) {
+            $returnedAt = $loan->getReturnedAt();
+            if (null === $returnedAt) {
+                continue;
+            }
+
+            ++$total;
+            $seconds += $returnedAt->getTimestamp() - $loan->getBorrowedAt()->getTimestamp();
+        }
 
         return [
-            'total' => (int) $row['total'],
-            'days' => (float) ($row['days'] ?? 0),
+            'total' => $total,
+            'days' => $seconds / 86400,
         ];
     }
 
