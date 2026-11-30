@@ -8,11 +8,11 @@ Application de gestion d'un réseau de deux médiathèques, développée pour le
 
 | Niveau | Sujet | État |
 |---|---|---|
-| 1 | Modéliser | ✅ Terminé |
-| 2 | Faire respecter les règles | ⏳ À venir |
-| 3 | En faire un produit | ⏳ À venir |
-| 4 | Ouvrir sur Open Library | ⏳ À venir |
-| 5 | Livrer avec Docker et `INSTALL.md` | ⏳ À venir |
+| 1 | Modéliser | Terminé |
+| 2 | Faire respecter les règles | À venir |
+| 3 | En faire un produit | À venir |
+| 4 | Ouvrir sur Open Library | À venir |
+| 5 | Livrer avec Docker et `INSTALL.md` | À venir |
 
 ## Stack
 

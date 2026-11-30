@@ -20,3 +20,5 @@
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+*prompts with deepseek v4  in open code*
