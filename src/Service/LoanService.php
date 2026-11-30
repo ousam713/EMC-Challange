@@ -82,6 +82,45 @@ class LoanService
         });
     }
 
+    public function checkoutReservation(\App\Entity\Reservation $reservation, User $librarian): Loan
+    {
+        return $this->entityManager->wrapInTransaction(function () use ($reservation, $librarian): Loan {
+            $client = $reservation->getClient();
+            $copy = $reservation->getHeldCopy();
+            $library = $reservation->getLibrary();
+
+            if (null === $client || null === $copy || null === $library) {
+                throw new \DomainException('La réservation est incomplète.');
+            }
+
+            $rules = $this->settingsProvider->rulesFor($client);
+
+            if ($this->penaltyService->hasUnpaid($client)) {
+                throw new UnpaidPenaltyException();
+            }
+
+            if ($this->loanRepository->countOpenForClient($client) >= $rules->maxConcurrentLoans) {
+                throw new LoanLimitReachedException();
+            }
+
+            $now = $this->clock->now();
+            $loan = (new Loan())
+                ->setCopy($copy)
+                ->setClient($client)
+                ->setPickupLibrary($library)
+                ->setBorrowedAt($now)
+                ->setDueAt($this->loanPolicy->dueAt($now, $rules));
+
+            $copy->markLoaned();
+            $reservation->fulfill($loan);
+
+            $this->entityManager->persist($loan);
+            $this->entityManager->flush();
+
+            return $loan;
+        });
+    }
+
     public function returnLoan(Loan $loan, User $librarian, ?Library $returnLibrary = null): void
     {
         $this->entityManager->wrapInTransaction(function () use ($loan, $librarian, $returnLibrary): void {

@@ -1,0 +1,81 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}{{ title }} — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1>{{ title }}</h1>
+
+    <form class="filters" method="get" action="{{ path('client_books_search') }}">
+        <input type="text" name="q" value="{{ q }}" placeholder="Titre, auteur, ISBN, catégorie…">
+        <select name="library">
+            <option value="">Toutes les bibliothèques</option>
+            {% for library in libraries %}
+                <option value="{{ library.id }}" {% if library.id == libraryId %}selected{% endif %}>{{ library.name }}</option>
+            {% endfor %}
+        </select>
+        <select name="category">
+            <option value="">Toutes les catégories</option>
+            {% for category in categories %}
+                <option value="{{ category.id }}" {% if category.id == categoryId %}selected{% endif %}>{{ category.label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Rechercher</button>
+    </form>
+
+    {% if editions is empty %}
+        <div class="empty">Aucun document ne correspond à votre recherche.</div>
+    {% else %}
+        <div class="grid-books">
+            {% for edition in editions %}
+                <div class="book">
+                    <h3><a href="{{ path('client_books_show', {id: edition.id}) }}">{{ edition.title }}</a></h3>
+                    <div class="muted">{{ edition.work ? edition.work.title : '' }}</div>
+                    {% if edition.isbn %}<div class="muted">ISBN {{ edition.isbn }}</div>{% endif %}
+                    <div class="muted">
+                        {% for library in libraries %}
+                            {% set count = availability[edition.id][library.id]|default(0) %}
+                            {{ library.code }} : {{ count }} dispo.{% if not loop.last %} · {% endif %}
+                        {% endfor %}
+                    </div>
+                    <div class="row-actions">
+                        <a href="{{ path('client_books_show', {id: edition.id}) }}">Détails</a>
+                        {% set total = 0 %}
+                        {% for library in libraries %}
+                            {% set total = total + (availability[edition.id][library.id]|default(0)) %}
+                        {% endfor %}
+                        {% if total > 0 %}
+                            <form class="inline" method="post" action="{{ path('client_books_request', {id: edition.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('request_' ~ edition.id) }}">
+                                <select name="library_id">
+                                    {% for library in libraries %}
+                                        {% if availability[edition.id][library.id]|default(0) > 0 %}
+                                            <option value="{{ library.id }}">{{ library.name }}</option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                                <button type="submit">Demander</button>
+                            </form>
+                        {% else %}
+                            <form class="inline" method="post" action="{{ path('client_books_reserve', {id: edition.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('reserve_' ~ edition.id) }}">
+                                <select name="library_id">
+                                    {% for library in libraries %}
+                                        <option value="{{ library.id }}">{{ library.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit">Réserver</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% include 'front/_partials/pagination.html.twig' with {
+        currentPage: currentPage,
+        nbPages: nbPages,
+        route: app.request.attributes.get('_route'),
+        params: {q: q, library: libraryId, category: categoryId},
+    } %}
+{% endblock %}

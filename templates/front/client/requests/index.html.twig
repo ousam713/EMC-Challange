@@ -1,0 +1,38 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Mes demandes — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1>Mes demandes</h1>
+
+    {% if requests is empty %}
+        <div class="empty">Aucune demande. <a href="{{ path('client_books_index') }}">Parcourir le catalogue</a>.</div>
+    {% else %}
+        <table>
+            <thead>
+                <tr><th>#</th><th>Édition</th><th>Retrait</th><th>Demandée le</th><th>Statut</th><th>Retrait avant</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for request in requests %}
+                <tr>
+                    <td>{{ request.id }}</td>
+                    <td><a href="{{ path('client_books_show', {id: request.edition.id}) }}">{{ request.edition.title }}</a></td>
+                    <td>{{ request.requestedLibrary.name }}</td>
+                    <td>{{ request.requestedAt|date('d/m/Y') }}</td>
+                    <td>{% include 'front/_partials/status_badge.html.twig' with {status: request.status} %}</td>
+                    <td>{{ request.pickupExpiresAt ? request.pickupExpiresAt|date('d/m/Y') : '—' }}</td>
+                    <td class="row-actions">
+                        <a href="{{ path('client_requests_show', {id: request.id}) }}">Voir</a>
+                        {% if request.status.value == 'pending' %}
+                            <form class="inline" method="post" action="{{ path('client_requests_cancel', {id: request.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('cancel_request_' ~ request.id) }}">
+                                <button type="submit">Annuler</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
