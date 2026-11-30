@@ -81,6 +81,25 @@ class UserCrudController extends AbstractCrudController
         parent::updateEntity($entityManager, $entityInstance);
     }
 
+    public function deleteEntity(EntityManagerInterface $entityManager, object $entityInstance): void
+    {
+        if ($entityInstance instanceof User) {
+            if ($entityInstance === $this->getUser()) {
+                $this->addFlash('danger', 'Vous ne pouvez pas supprimer votre propre compte.');
+
+                return;
+            }
+
+            if (UserRole::ADMIN === $entityInstance->getRole()) {
+                $this->addFlash('danger', 'Un compte administrateur ne peut pas être supprimé.');
+
+                return;
+            }
+        }
+
+        parent::deleteEntity($entityManager, $entityInstance);
+    }
+
     private function hashPlainPassword(User $user): void
     {
         $plainPassword = $user->getPlainPassword();

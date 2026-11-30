@@ -78,6 +78,9 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(SubscriptionPlanCrudController::class, 'Formules', 'fa fa-id-card');
         yield MenuItem::linkTo(SubscriptionCrudController::class, 'Abonnements', 'fa fa-address-card');
 
+        yield MenuItem::section('Pilotage');
+        yield MenuItem::linkToRoute('Statistiques', 'fa fa-chart-line', 'admin_statistics');
+
         yield MenuItem::section('Paramètres');
         yield MenuItem::linkTo(SettingCrudController::class, 'Réglages', 'fa fa-gear');
     }
