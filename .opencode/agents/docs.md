@@ -12,5 +12,5 @@ Rules:
 - DECISIONS.md entries: `## YYYY-MM-DD — Title` then Contexte / Décision / Justification / Alternative écartée (2–4 lines each).
 - README.md: chosen subject, levels reached, what works, what remains, how to run.
 - Never invent features. Mark anything unfinished as "reste à faire".
-- GitFlow.md: feature branches are never deleted; keep the documented workflow in sync.
+- GitFlow.md: no branch is ever deleted; keep the documented workflow in sync.
 - No secrets, no personal data.
