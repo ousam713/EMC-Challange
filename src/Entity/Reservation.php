@@ -9,12 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
-#[ORM\Table(indexes: [
-    new ORM\Index(
-        name: 'idx_reservation_queue',
-        columns: ['edition_id', 'library_id', 'status', 'queue_position'],
-    ),
-])]
+#[ORM\Index(name: 'idx_reservation_queue', columns: ['edition_id', 'library_id', 'status', 'queue_position'])]
 class Reservation
 {
     use TimestampableTrait;
