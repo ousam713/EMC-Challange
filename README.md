@@ -45,7 +45,7 @@ Ouvrir ensuite :
 | Administrateur | `admin@mediatheque.test` | `password` |
 | Bibliothécaire | `librarian1@mediatheque.test` | `password` |
 | Bibliothécaire | `librarian2@mediatheque.test` | `password` |
-| Adhérent | `client001@mediatheque.test` | `password` |
+| Adhérent | `client006@mediatheque.test` | `password` |
 
 Les adhérents disposent de leur espace personnel ; le back-office des comptes, formules et réglages reste réservé au rôle administrateur. Certains comptes de démonstration sont désactivés : la connexion est alors refusée.
 
