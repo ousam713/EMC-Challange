@@ -7,9 +7,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
-#[ORM\Table(uniqueConstraints: [
-    new ORM\UniqueConstraint(name: 'uniq_edition_author_role', columns: ['edition_id', 'author_id', 'role']),
-])]
+#[ORM\UniqueConstraint(name: 'uniq_edition_author_role', columns: ['edition_id', 'author_id', 'role'])]
 class EditionContribution
 {
     #[ORM\Id]
