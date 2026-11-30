@@ -39,6 +39,10 @@ class LoanRequest
     #[Assert\NotNull]
     private ?Library $requestedLibrary = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Copy $assignedCopy = null;
+
     #[ORM\Column(length: 20, enumType: RequestStatus::class)]
     private RequestStatus $status = RequestStatus::PENDING;
 
@@ -113,6 +117,25 @@ class LoanRequest
     public function setRequestedLibrary(?Library $requestedLibrary): static
     {
         $this->requestedLibrary = $requestedLibrary;
+
+        return $this;
+    }
+
+    public function getAssignedCopy(): ?Copy
+    {
+        return $this->assignedCopy;
+    }
+
+    public function assignCopy(Copy $copy): static
+    {
+        $this->assignedCopy = $copy;
+
+        return $this;
+    }
+
+    public function clearAssignedCopy(): static
+    {
+        $this->assignedCopy = null;
 
         return $this;
     }
@@ -193,12 +216,15 @@ class LoanRequest
         return $this;
     }
 
-    public function approve(User $actor, ?\DateTimeImmutable $pickupExpiresAt = null): void
+    public function approve(User $actor, ?\DateTimeImmutable $pickupExpiresAt = null, ?Copy $assignedCopy = null): void
     {
         $this->transitionTo(RequestStatus::APPROVED);
         $this->processedBy = $actor;
         $this->processedAt = new \DateTimeImmutable();
         $this->pickupExpiresAt = $pickupExpiresAt;
+        if (null !== $assignedCopy) {
+            $this->assignedCopy = $assignedCopy;
+        }
     }
 
     public function reject(User $actor): void

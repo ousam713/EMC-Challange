@@ -69,7 +69,7 @@ class AppFixtures extends Fixture
 
         [$currentLoans, $currentBorrowDates] = $this->loadCurrentLoans($manager, $copies, $currentSubscriptions);
         $pastLoans = $this->loadPastLoans($manager, $copies, $subscriptions, $libraries, $currentBorrowDates);
-        $this->loadStandaloneRequests($manager, $editions, $libraries, $clients);
+        $this->loadStandaloneRequests($manager, $editions, $libraries, $clients, $copies);
         $this->loadReservations($manager, $editions, $libraries, $clients, $copies, $pastLoans);
         $this->loadPenalties($manager, $clients, array_merge($currentLoans, $pastLoans));
         $this->loadTransfers($manager, $copies, $libraries);
@@ -741,6 +741,7 @@ class AppFixtures extends Fixture
         array $editions,
         array $libraries,
         array $clients,
+        array $copies,
     ): void {
         $activeKeys = [];
         $now = new \DateTimeImmutable();
@@ -781,9 +782,15 @@ class AppFixtures extends Fixture
                 $this->addHistory($request, RequestStatus::PENDING, null, $requestedAt, 'Demande créée par l’adhérent.');
 
                 if ('approved' === $kind) {
+                    $assignedCopy = $this->findAvailableCopy($copies, $edition, $library);
+                    if (null !== $assignedCopy) {
+                        $assignedCopy->markReservedHold();
+                    }
+
                     $request->approve(
                         $this->faker->randomElement($this->librarians),
                         $now->modify(sprintf('+%d days', 5)),
+                        $assignedCopy,
                     );
                     $request->setProcessedAt($requestedAt->modify('+1 day'));
                     $this->addHistory($request, RequestStatus::APPROVED, $request->getProcessedBy(), $requestedAt->modify('+1 day'));
@@ -869,7 +876,7 @@ class AppFixtures extends Fixture
                 ->setLibrary($library)
                 ->setQueuePosition(1)
                 ->setReservedAt($now->modify(sprintf('-%d days', $this->faker->numberBetween(1, 3))));
-            $reservation->markReady($now->modify(sprintf('+%d days', 5)));
+            $reservation->markReady($now->modify(sprintf('+%d days', 5)), $copy);
 
             $manager->persist($reservation);
         }
@@ -901,7 +908,7 @@ class AppFixtures extends Fixture
                 ->setLibrary($loan->getPickupLibrary())
                 ->setQueuePosition(1)
                 ->setReservedAt($loan->getBorrowedAt()->modify('-4 days'));
-            $reservation->markReady($loan->getBorrowedAt()->modify('-2 days'));
+            $reservation->markReady($loan->getBorrowedAt()->modify('-2 days'), $loan->getCopy());
             $reservation->fulfill($loan);
 
             $manager->persist($reservation);
