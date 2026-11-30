@@ -1,0 +1,15 @@
+.git
+.gitignore
+.opencode
+docs
+AGENTS.md
+README.md
+INSTALL.md
+docker-compose.yml
+vendor
+var
+.env
+.env.local
+.env.*.local
+phpunit.xml
+.phpunit.cache
