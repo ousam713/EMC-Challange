@@ -130,6 +130,33 @@ class LoanRequestService
         });
     }
 
+    public function expireApproval(LoanRequest $request): void
+    {
+        $this->entityManager->wrapInTransaction(function () use ($request): void {
+            if (RequestStatus::APPROVED !== $request->getStatus()) {
+                return;
+            }
+
+            $edition = $request->getEdition();
+            $library = $request->getRequestedLibrary();
+            $copy = $request->getAssignedCopy();
+
+            $request->cancel();
+            $request->clearAssignedCopy();
+
+            if (null !== $copy && CopyStatus::RESERVED_HOLD === $copy->getStatus()) {
+                $copy->releaseHold();
+            }
+
+            $this->recordHistory($request, RequestStatus::CANCELED, null, 'Délai de retrait dépassé.');
+            $this->entityManager->flush();
+
+            if (null !== $edition && null !== $library) {
+                $this->reservationService->offerNext($edition, $library);
+            }
+        });
+    }
+
     public function findForClient(User $client): array
     {
         return $this->loanRequestRepository->findForClient($client);

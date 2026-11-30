@@ -22,11 +22,12 @@ security:
         main:
             lazy: true
             provider: app_user_provider
+            user_checker: App\Security\UserChecker
             form_login:
                 login_path: app_login
                 check_path: app_login
                 enable_csrf: true
-                default_target_path: /admin
+                default_target_path: app_home
             logout:
                 path: app_logout
                 target: app_login
@@ -37,6 +38,9 @@ security:
         - { path: ^/logout, roles: PUBLIC_ACCESS }
         - { path: ^/admin/(user|subscription|setting), roles: ROLE_ADMIN }
         - { path: ^/admin, roles: [ROLE_ADMIN, ROLE_LIBRARIAN] }
+        - { path: ^/librarian, roles: [ROLE_LIBRARIAN, ROLE_ADMIN] }
+        - { path: ^/client, roles: [ROLE_CLIENT, ROLE_LIBRARIAN, ROLE_ADMIN] }
+        - { path: ^/profile, roles: ROLE_USER }
 
 when@test:
     security:
