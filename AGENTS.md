@@ -60,5 +60,5 @@ ci(devops): add GitHub Actions build step
 docs: update README setup steps
 ```
 
-- Never delete `feature/*`, `fix/*` or `hotfix/*` branches after merging. Keep them locally and on the remote for traceability.
+- Never delete ANY branch (feature, fix, hotfix, develop, main, release). Keep every branch locally and on the remote for traceability.
 - Never rewrite pushed history (no rebase or force-push on shared branches).

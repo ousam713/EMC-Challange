@@ -15,6 +15,6 @@ Check, in this order:
 4. SOLID breaches that actually matter here, and over-engineering (unneeded interfaces, layers, patterns).
 5. Security: access control (voters/roles), CSRF on state-changing forms, input validation, no secrets committed.
 6. Missing tests for new behavior.
-7. Branch policy: feature branches are never deleted; flag any deletion as a blocker.
+7. Branch policy: no branch is ever deleted; flag any branch deletion as a blocker.
 
 Output: a list of findings, each as `[blocker|should|nit] file:line — problem — suggested fix`. Maximum 10 findings. If clean, say so in one line. Never modify files.
