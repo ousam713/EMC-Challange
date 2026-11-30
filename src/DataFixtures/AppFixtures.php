@@ -273,8 +273,9 @@ class AppFixtures extends Fixture
                 ->setClient($client)
                 ->setPlan($plan)
                 ->setStartsAt($startsAt)
-                ->setEndsAt($endsAt)
-                ->setStatus($status);
+                ->setEndsAt($endsAt);
+
+            $this->applySubscriptionStatus($subscription, $status);
 
             $manager->persist($subscription);
             $subscriptions[] = $subscription;
@@ -284,8 +285,8 @@ class AppFixtures extends Fixture
                     ->setClient($client)
                     ->setPlan($plan)
                     ->setStartsAt($startsAt->modify('-2 years'))
-                    ->setEndsAt($startsAt->modify('-1 year'))
-                    ->setStatus(SubscriptionStatus::EXPIRED);
+                    ->setEndsAt($startsAt->modify('-1 year'));
+                $old->expire();
 
                 $manager->persist($old);
                 $subscriptions[] = $old;
@@ -1090,6 +1091,16 @@ class AppFixtures extends Fixture
                 ++$marked;
             }
         }
+    }
+
+    private function applySubscriptionStatus(Subscription $subscription, SubscriptionStatus $status): void
+    {
+        match ($status) {
+            SubscriptionStatus::ACTIVE => $subscription->activate(),
+            SubscriptionStatus::EXPIRED => $subscription->expire(),
+            SubscriptionStatus::SUSPENDED => $subscription->suspend(),
+            SubscriptionStatus::CANCELLED => $subscription->cancel(),
+        };
     }
 
     private function createRequest(
