@@ -54,6 +54,24 @@ class SecurityAndAccessTest extends WebDatabaseTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    public function testLibrarianCanAccessLoanRequestBackOffice(): void
+    {
+        $this->createUser('librarian@example.test', UserRole::LIBRARIAN, true);
+        $this->login('librarian@example.test');
+
+        $this->client->request('GET', '/admin/loan-request');
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testAdminCanAccessLoanRequestBackOffice(): void
+    {
+        $this->createUser('admin@example.test', UserRole::ADMIN, true);
+        $this->login('admin@example.test');
+
+        $this->client->request('GET', '/admin/loan-request');
+        self::assertResponseIsSuccessful();
+    }
+
     private function createUser(string $email, UserRole $role, bool $active): User
     {
         $user = (new User())
