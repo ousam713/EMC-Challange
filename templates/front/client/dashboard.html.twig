@@ -1,0 +1,62 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Tableau de bord — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1>Bonjour {{ app.user.firstName }}</h1>
+
+    <div class="cards">
+        <div class="card"><div class="value">{{ borrowed }}</div><div class="label">Prêts en cours</div></div>
+        <div class="card"><div class="value">{{ pending }}</div><div class="label">Demandes en attente</div></div>
+        <div class="card"><div class="value">{{ returned }}</div><div class="label">Retours</div></div>
+        <div class="card"><div class="value">{{ overdue }}</div><div class="label">En retard</div></div>
+    </div>
+
+    {% if unpaidCents > 0 %}
+        <div class="flash flash-warning">Pénalités impayées : {{ (unpaidCents / 100)|number_format(2, ',', ' ') }} €</div>
+    {% endif %}
+
+    {% if readyReservations is not empty %}
+        <h2>Réservations prêtes</h2>
+        <table>
+            <thead><tr><th>Édition</th><th>Bibliothèque</th><th>À retirer avant</th></tr></thead>
+            <tbody>
+            {% for reservation in readyReservations %}
+                <tr>
+                    <td>{{ reservation.edition.title }}</td>
+                    <td>{{ reservation.library.name }}</td>
+                    <td>{{ reservation.readyUntil ? reservation.readyUntil|date('d/m/Y') : '—' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <h2>Mes demandes récentes</h2>
+    {% if recent is empty %}
+        <div class="empty">Aucune demande pour le moment. <a href="{{ path('client_books_index') }}">Parcourir le catalogue</a>.</div>
+    {% else %}
+        <table>
+            <thead><tr><th>Édition</th><th>Date</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+            {% for request in recent %}
+                <tr>
+                    <td>{{ request.edition.title }}</td>
+                    <td>{{ request.requestedAt|date('d/m/Y') }}</td>
+                    <td>{% include 'front/_partials/status_badge.html.twig' with {status: request.status} %}</td>
+                    <td><a href="{{ path('client_requests_show', {id: request.id}) }}">Voir</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <p><a href="{{ path('client_requests_index') }}">Voir toutes mes demandes</a></p>
+    {% endif %}
+
+    <h2>Raccourcis</h2>
+    <p>
+        <a href="{{ path('client_books_index') }}">Rechercher un document</a> ·
+        <a href="{{ path('client_requests_index') }}">Mes demandes</a> ·
+        <a href="{{ path('client_reservations_index') }}">Mes réservations</a> ·
+        <a href="{{ path('profile_show') }}">Mon profil</a>
+    </p>
+{% endblock %}

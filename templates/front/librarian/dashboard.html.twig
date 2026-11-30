@@ -1,0 +1,74 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Tableau de bord — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1>Tableau de bord</h1>
+
+    <div class="cards">
+        <div class="card"><div class="value">{{ totalCopies }}</div><div class="label">Exemplaires</div></div>
+        <div class="card"><div class="value">{{ availableCopies }}</div><div class="label">Disponibles</div></div>
+        <div class="card"><div class="value">{{ borrowedCopies }}</div><div class="label">Empruntés</div></div>
+        <div class="card"><div class="value">{{ overdueLoans }}</div><div class="label">Prêts en retard</div></div>
+        <div class="card"><div class="value">{{ activeTransfers }}</div><div class="label">Transferts en cours</div></div>
+    </div>
+
+    <h2>Demandes en attente</h2>
+    {% if pendingRequests is empty %}
+        <div class="empty">Aucune demande en attente.</div>
+    {% else %}
+        <table>
+            <thead><tr><th>#</th><th>Édition</th><th>Adhérent</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+            {% for request in pendingRequests %}
+                <tr>
+                    <td>{{ request.id }}</td>
+                    <td>{{ request.edition.title }}</td>
+                    <td>{{ request.client.fullName }}</td>
+                    <td>{{ request.requestedAt|date('d/m/Y') }}</td>
+                    <td><a href="{{ path('librarian_requests_show', {id: request.id}) }}">Traiter</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <h2>Réservations prêtes</h2>
+    {% if readyReservations is empty %}
+        <p class="muted">Aucune réservation prête.</p>
+    {% else %}
+        <table>
+            <thead><tr><th>#</th><th>Édition</th><th>Adhérent</th><th>Bibliothèque</th><th>À retirer avant</th></tr></thead>
+            <tbody>
+            {% for reservation in readyReservations %}
+                <tr>
+                    <td>{{ reservation.id }}</td>
+                    <td>{{ reservation.edition.title }}</td>
+                    <td>{{ reservation.client.fullName }}</td>
+                    <td>{{ reservation.library.name }}</td>
+                    <td>{{ reservation.readyUntil ? reservation.readyUntil|date('d/m/Y') : '—' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <h2>Prêts en retard</h2>
+    {% if overdueList is empty %}
+        <p class="muted">Aucun retard.</p>
+    {% else %}
+        <table>
+            <thead><tr><th>#</th><th>Édition</th><th>Adhérent</th><th>Échéance</th></tr></thead>
+            <tbody>
+            {% for loan in overdueList %}
+                <tr>
+                    <td>{{ loan.id }}</td>
+                    <td>{{ loan.copy.edition.title }}</td>
+                    <td>{{ loan.client.fullName }}</td>
+                    <td>{{ loan.dueAt|date('d/m/Y') }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

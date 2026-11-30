@@ -1,6 +1,6 @@
 # Git Flow: Contribution Guide
 
-> **Golden rule:** nobody touches `main`. Work only on `feature/feature-name` branches, merge into `develop` through a Pull Request, and `develop` goes to `main` only after a review where you approve it. Feature branches are **never deleted**; keep them for traceability.
+> **Golden rule:** nobody touches `main`. Work only on `feature/feature-name` branches, merge into `develop` through a Pull Request, and `develop` goes to `main` only after a review where you approve it. No branch is ever deleted; keep every branch for traceability.
 
 ```
 main     o-----------------------------------------o  v1.0.0
@@ -32,7 +32,7 @@ feature/*       o---o---o---+
 - The only branch allowed to merge into `main` is `develop` (plus an approved `hotfix/*`).
 - `develop` is merged into `main` only after a review where **you approve** it.
 - The merge is done with a Pull Request `develop` → `main` on the remote, then the release is tagged, for example `v1.0.0`.
-- Feature, fix and hotfix branches are **never deleted** after merging. Keep them locally and on the remote so each feature stays traceable.
+- No branch is ever deleted after merging. Keep every branch locally and on the remote so all work stays traceable.
 
 **Tag the release after the merge**
 
@@ -78,12 +78,12 @@ Review it yourself before merging.
 
 **6. After review: merge into develop and keep the branch**
 
-Do **not** delete the feature branch. Keeping it preserves the history of the feature for review and traceability.
+Do **not** delete any branch. Keeping it preserves the history of the work for review and traceability.
 
 ```bash
 git checkout develop
 git merge --no-ff feature/feature-name
-# keep the branch: never run `git branch -d` or `git push origin --delete`
+# keep every branch: never run `git branch -d` or `git push origin --delete`
 ```
 
 ---
@@ -128,7 +128,7 @@ docs: update README setup steps
 | DO | DON'T |
 |---|---|
 | Pull `develop` before creating a branch | Push to `main` or `develop` directly |
-| Keep merged feature branches for traceability | Delete a feature branch after merging |
+| Keep merged branches for traceability | Delete any branch after merging |
 | Make small, focused commits | Merge anything into `main` without a review |
 | Resolve conflicts on your own branch | Write vague messages like "update" or "fix stuff" |
 | Name branches clearly: `feature/feature-name` | Work on several features in one branch |
@@ -153,7 +153,7 @@ git fetch origin
 git merge origin/develop
 
 # finish
-# Open PR -> develop, review, merge, keep the branch (never delete it)
+# Open PR -> develop, review, merge, keep the branch (never delete any branch)
 
 # release (only after review, you approve)
 # PR develop -> main on the remote, merge it, then:

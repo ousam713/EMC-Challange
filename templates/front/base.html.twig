@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Médiathèque{% endblock %}</title>
+        <link rel="stylesheet" href="{{ asset('css/front.css') }}">
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="inner">
+                <strong><a href="{{ path('app_home') }}">Médiathèque</a></strong>
+                <nav class="site-nav">
+                    {% if is_granted('ROLE_LIBRARIAN') %}
+                        <a href="{{ path('librarian_dashboard') }}">Tableau de bord</a>
+                        <a href="{{ path('librarian_requests_index') }}">Demandes</a>
+                        <a href="{{ path('librarian_loans_index') }}">Prêts</a>
+                        <a href="{{ path('librarian_reservations_index') }}">Réservations</a>
+                        <a href="{{ path('librarian_transfers_index') }}">Transferts</a>
+                        <a href="{{ path('librarian_books_index') }}">Catalogue</a>
+                        <a href="{{ path('librarian_clients_index') }}">Adhérents</a>
+                    {% elseif is_granted('ROLE_CLIENT') %}
+                        <a href="{{ path('client_dashboard') }}">Tableau de bord</a>
+                        <a href="{{ path('client_books_index') }}">Catalogue</a>
+                        <a href="{{ path('client_requests_index') }}">Mes demandes</a>
+                        <a href="{{ path('client_reservations_index') }}">Mes réservations</a>
+                    {% endif %}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('admin') }}">Back-office</a>
+                        <a href="{{ path('admin_statistics') }}">Statistiques</a>
+                    {% endif %}
+                    <span class="site-user">{{ app.user.fullName }} ({{ app.user.role.label }})</span>
+                    <a href="{{ path('profile_show') }}">Mon profil</a>
+                    <a href="{{ path('app_logout') }}">Déconnexion</a>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            {% include 'front/_partials/flash.html.twig' %}
+            {% block body %}{% endblock %}
+        </main>
+    </body>
+</html>

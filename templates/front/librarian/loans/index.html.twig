@@ -1,0 +1,72 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Prêts — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1>Prêts</h1>
+
+    <form class="filters" method="get" action="{{ path('librarian_loans_index') }}">
+        <select name="status">
+            <option value="">Tous les statuts</option>
+            {% for value in ['active', 'overdue', 'returned'] %}
+                <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ value }}</option>
+            {% endfor %}
+        </select>
+        <select name="library">
+            <option value="">Toutes les bibliothèques</option>
+            {% for library in libraries %}
+                <option value="{{ library.id }}" {% if library.id == libraryId %}selected{% endif %}>{{ library.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filtrer</button>
+    </form>
+
+    {% if loans is empty %}
+        <div class="empty">Aucun prêt.</div>
+    {% else %}
+        <table>
+            <thead><tr><th>#</th><th>Édition</th><th>Adhérent</th><th>Emprunté le</th><th>Échéance</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for loan in loans %}
+                <tr>
+                    <td>{{ loan.id }}</td>
+                    <td>{{ loan.copy.edition.title }}</td>
+                    <td>{{ loan.client.fullName }}</td>
+                    <td>{{ loan.borrowedAt|date('d/m/Y') }}</td>
+                    <td>{{ loan.dueAt|date('d/m/Y') }}</td>
+                    <td>{% include 'front/_partials/status_badge.html.twig' with {status: loan.status} %}</td>
+                    <td>
+                        <div class="row-actions">
+                        {% if loan.status.value in ['active', 'overdue'] %}
+                            <form class="inline" method="post" action="{{ path('librarian_loans_return', {id: loan.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('return_loan_' ~ loan.id) }}">
+                                <select name="return_library_id">
+                                    {% for library in libraries %}
+                                        <option value="{{ library.id }}" {% if loan.pickupLibrary and library.id == loan.pickupLibrary.id %}selected{% endif %}>{{ library.code }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit">Retour</button>
+                            </form>
+                            <form class="inline" method="post" action="{{ path('librarian_loans_renew', {id: loan.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('renew_loan_' ~ loan.id) }}">
+                                <button type="submit">Prolonger</button>
+                            </form>
+                            <form class="inline" method="post" action="{{ path('librarian_loans_lost', {id: loan.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('lost_loan_' ~ loan.id) }}">
+                                <input type="number" step="0.01" min="0" name="amount_euros" value="0" style="width: 5rem">
+                                <button type="submit">Perdu</button>
+                            </form>
+                            <form class="inline" method="post" action="{{ path('librarian_loans_damaged', {id: loan.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('damaged_loan_' ~ loan.id) }}">
+                                <input type="number" step="0.01" min="0" name="amount_euros" value="0" style="width: 5rem">
+                                <button type="submit">Abîmé</button>
+                            </form>
+                        {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

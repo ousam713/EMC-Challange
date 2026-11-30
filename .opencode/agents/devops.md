@@ -9,7 +9,7 @@ Goal: `docker compose up --build` on a clean machine starts PHP/Symfony, nginx a
 
 Rules:
 - No secrets in images or compose files; use `.env.example` with placeholder values.
-- Never delete `feature/*`, `fix/*` or `hotfix/*` branches; keep them for traceability.
+- Never delete ANY branch; keep every branch for traceability.
 - Healthcheck on MySQL; the entrypoint must be idempotent (do not reload fixtures on every restart).
 - Verify by running the stack from scratch (`docker compose down -v` then `up --build`) when Docker is available, and say so if it is not.
 - Keep INSTALL.md in French: prérequis, installation, comptes de démonstration, dépannage courant.

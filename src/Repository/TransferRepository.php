@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Repository;
+
+use App\Entity\Copy;
+use App\Entity\Library;
+use App\Entity\Transfer;
+use App\Enum\TransferStatus;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+
+/**
+ * @extends ServiceEntityRepository<Transfer>
+ */
+class TransferRepository extends ServiceEntityRepository
+{
+    private const ACTIVE = ['requested', 'approved', 'in_transit'];
+
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Transfer::class);
+    }
+
+    public function findActiveForCopy(Copy $copy): ?Transfer
+    {
+        return $this->createQueryBuilder('t')
+            ->andWhere('t.copy = :copy')
+            ->andWhere('t.status IN (:statuses)')
+            ->setParameter('copy', $copy)
+            ->setParameter('statuses', self::ACTIVE)
+            ->orderBy('t.id', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
+     * @return list<Transfer>
+     */
+    public function findForIndex(?Library $library = null): array
+    {
+        $qb = $this->createQueryBuilder('t')
+            ->orderBy('t.requestedAt', 'DESC')
+            ->addOrderBy('t.id', 'DESC');
+
+        if (null !== $library) {
+            $qb->andWhere('(t.fromLibrary = :library OR t.toLibrary = :library)')
+                ->setParameter('library', $library);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    public function countActive(?Library $library = null): int
+    {
+        $qb = $this->createQueryBuilder('t')
+            ->select('COUNT(t.id)')
+            ->andWhere('t.status IN (:statuses)')
+            ->setParameter('statuses', self::ACTIVE);
+
+        if (null !== $library) {
+            $qb->andWhere('(t.fromLibrary = :library OR t.toLibrary = :library)')
+                ->setParameter('library', $library);
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    public function hasActiveTransfer(Copy $copy): bool
+    {
+        return null !== $this->findActiveForCopy($copy);
+    }
+
+    public function findOneByStatus(TransferStatus $status): ?Transfer
+    {
+        return $this->findOneBy(['status' => $status]);
+    }
+}

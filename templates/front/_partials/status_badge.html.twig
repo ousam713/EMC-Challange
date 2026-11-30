@@ -1,0 +1,8 @@
+{% set value = status.value|default(status) %}
+<span class="status status-{{ value }}">
+    {%- if status.value is defined -%}
+        {{ status.label }}
+    {%- else -%}
+        {{ status|capitalize }}
+    {%- endif -%}
+</span>

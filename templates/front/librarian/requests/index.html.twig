@@ -1,0 +1,44 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Demandes d'emprunt — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1>Demandes d'emprunt</h1>
+
+    <form class="filters" method="get" action="{{ path('librarian_requests_index') }}">
+        <select name="status">
+            <option value="">Tous les statuts</option>
+            {% for value in ['pending', 'approved', 'rejected', 'borrowed', 'returned', 'overdue', 'canceled'] %}
+                <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ value }}</option>
+            {% endfor %}
+        </select>
+        <select name="library">
+            <option value="">Toutes les bibliothèques</option>
+            {% for library in libraries %}
+                <option value="{{ library.id }}" {% if library.id == libraryId %}selected{% endif %}>{{ library.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filtrer</button>
+    </form>
+
+    {% if requests is empty %}
+        <div class="empty">Aucune demande.</div>
+    {% else %}
+        <table>
+            <thead><tr><th>#</th><th>Édition</th><th>Adhérent</th><th>Retrait</th><th>Date</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+            {% for request in requests %}
+                <tr>
+                    <td>{{ request.id }}</td>
+                    <td>{{ request.edition.title }}</td>
+                    <td>{{ request.client.fullName }}</td>
+                    <td>{{ request.requestedLibrary.name }}</td>
+                    <td>{{ request.requestedAt|date('d/m/Y') }}</td>
+                    <td>{% include 'front/_partials/status_badge.html.twig' with {status: request.status} %}</td>
+                    <td><a href="{{ path('librarian_requests_show', {id: request.id}) }}">Voir</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

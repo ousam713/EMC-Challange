@@ -1,0 +1,37 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Adhérents — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1>Adhérents</h1>
+
+    <form class="filters" method="get" action="{{ path('librarian_clients_index') }}">
+        <input type="text" name="q" value="{{ q }}" placeholder="Nom, prénom, email">
+        <select name="active">
+            <option value="">Tous</option>
+            <option value="1" {% if active is same as(true) %}selected{% endif %}>Actifs</option>
+            <option value="0" {% if active is same as(false) %}selected{% endif %}>Inactifs</option>
+        </select>
+        <button type="submit">Rechercher</button>
+    </form>
+
+    {% if clients is empty %}
+        <div class="empty">Aucun adhérent.</div>
+    {% else %}
+        <table>
+            <thead><tr><th>#</th><th>Nom</th><th>Email</th><th>Actif</th><th>Dernière connexion</th><th></th></tr></thead>
+            <tbody>
+            {% for client in clients %}
+                <tr>
+                    <td>{{ client.id }}</td>
+                    <td>{{ client.fullName }}</td>
+                    <td>{{ client.email }}</td>
+                    <td>{{ client.active ? 'Oui' : 'Non' }}</td>
+                    <td>{{ client.lastLoginAt ? client.lastLoginAt|date('d/m/Y H:i') : '—' }}</td>
+                    <td><a href="{{ path('librarian_clients_show', {id: client.id}) }}">Historique</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
