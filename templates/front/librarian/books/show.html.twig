@@ -1,0 +1,40 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}{{ edition.title }} — Médiathèque{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('librarian_books_index') }}">← Retour au catalogue</a></p>
+
+    <h1>{{ edition.title }}</h1>
+    <p>{{ authors|map(a => a.name)|join(', ') }}</p>
+
+    <table>
+        <tbody>
+            <tr><th>Œuvre</th><td>{{ edition.work ? edition.work.title : '—' }}</td></tr>
+            <tr><th>ISBN</th><td>{{ edition.isbn ?: '—' }}</td></tr>
+            <tr><th>Éditeur</th><td>{{ edition.publisher ? edition.publisher.name : '—' }}</td></tr>
+            <tr><th>Publication</th><td>{{ edition.publicationDate ? edition.publicationDate|date('d/m/Y') : '—' }}</td></tr>
+            <tr><th>Pages</th><td>{{ edition.numberOfPages ?: '—' }}</td></tr>
+            <tr><th>Format</th><td>{{ edition.format.label }}</td></tr>
+            <tr><th>Catégories</th><td>{% for category in edition.categories %}{{ category.label }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+            <tr><th>Étiquettes</th><td>{% for tag in edition.tags %}{{ tag.label }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+        </tbody>
+    </table>
+
+    <h2>Exemplaires</h2>
+    <table>
+        <thead><tr><th>Code</th><th>Bibliothèque</th><th>État</th><th>Statut</th></tr></thead>
+        <tbody>
+        {% for copy in copies %}
+            <tr>
+                <td>{{ copy.inventoryCode }}</td>
+                <td>{{ copy.library.name }}</td>
+                <td>{{ copy.condition.label }}</td>
+                <td>{% include 'front/_partials/status_badge.html.twig' with {status: copy.status} %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <p><a href="{{ path('admin_edition_edit', {entityId: edition.id}) }}">Modifier dans le back-office</a></p>
+{% endblock %}
