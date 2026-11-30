@@ -97,11 +97,24 @@ class Subscription
         return $this->status;
     }
 
-    public function setStatus(SubscriptionStatus $status): static
+    public function activate(): void
     {
-        $this->status = $status;
+        $this->status = SubscriptionStatus::ACTIVE;
+    }
 
-        return $this;
+    public function expire(): void
+    {
+        $this->status = SubscriptionStatus::EXPIRED;
+    }
+
+    public function suspend(): void
+    {
+        $this->status = SubscriptionStatus::SUSPENDED;
+    }
+
+    public function cancel(): void
+    {
+        $this->status = SubscriptionStatus::CANCELLED;
     }
 
     public function isCurrent(): bool

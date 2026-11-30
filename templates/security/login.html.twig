@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion — Médiathèque{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        body { margin: 0; background: #f4f1ea; font-family: system-ui, sans-serif; color: #2c2c2c; }
+        .login-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+        .login-card { width: 100%; max-width: 380px; background: #fff; padding: 2rem; border-radius: 1rem; box-shadow: 0 20px 40px rgba(0, 0, 0, .08); }
+        .login-card h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
+        .login-card p { margin: 0 0 1.5rem; color: #6b6b6b; }
+        label { display: block; margin-bottom: .35rem; font-weight: 600; font-size: .9rem; }
+        input[type=email], input[type=password] { width: 100%; box-sizing: border-box; padding: .7rem .8rem; margin-bottom: 1rem; border: 1px solid #d8d2c6; border-radius: .5rem; font-size: 1rem; }
+        button { width: 100%; padding: .8rem; border: 0; border-radius: .5rem; background: #2f5d50; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
+        .alert { margin-bottom: 1rem; padding: .75rem; border-radius: .5rem; background: #fdecea; color: #a12622; font-size: .9rem; }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="login-wrapper">
+        <form method="post" class="login-card">
+            <h1>Médiathèque</h1>
+            <p>Espace professionnel</p>
+
+            {% if error %}
+                <div class="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+
+            <label for="username">Adresse email</label>
+            <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus>
+
+            <label for="password">Mot de passe</label>
+            <input type="password" name="_password" id="password" autocomplete="current-password" required>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <button type="submit">Se connecter</button>
+        </form>
+    </div>
+{% endblock %}
