@@ -1,0 +1,15 @@
+services:
+  influxdb:
+    image: influxdb:1.8
+    container_name: mediatheque-influxdb
+    ports:
+      - "127.0.0.1:8086:8086"
+    environment:
+      INFLUXDB_DB: k6
+      INFLUXDB_HTTP_AUTH_ENABLED: "false"
+    volumes:
+      - influxdb_data:/var/lib/influxdb
+    restart: unless-stopped
+
+volumes:
+  influxdb_data:

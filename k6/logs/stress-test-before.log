@@ -1,0 +1,88 @@
+k6 run --out influxdb=http://127.0.0.1:8086/k6 k6/stress-test.js
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+WARN[0000] influxdb output has been deprecated and is planned for removal in k6 v3. We recommend using opentelemetry for all your metrics output. 
+
+     execution: local
+        script: k6/stress-test.js
+        output: InfluxDBv1 (http://127.0.0.1:8086)
+
+     scenarios: (100.00%) 1 scenario, 200 max VUs, 7m15s max duration (incl. graceful stop):
+              * stress: Up to 200 looping VUs for 7m0s over 6 stages (gracefulRampDown: 15s, exec: mixed, gracefulStop: 30s)
+
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✗ 'rate>0.90' rate=66.25%
+
+    http_req_duration
+    ✗ 'p(95)<3000' p(95)=13.46s
+    ✗ 'p(99)<6000' p(99)=14.19s
+
+    http_req_failed
+    ✓ 'rate<0.10' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 6347   14.816736/s
+    checks_succeeded...: 66.25% 4205 out of 6347
+    checks_failed......: 33.74% 2142 out of 6347
+
+    ✓ home responds (<400)
+    ✓ login page 200
+    ✓ client login
+    ✗ client dashboard 200
+      ↳  16% — ✓ 54 / ✗ 279
+    ✗ catalogue 200
+      ↳  15% — ✓ 51 / ✗ 277
+    ✗ catalogue search 200
+      ↳  14% — ✓ 48 / ✗ 274
+    ✗ edition page 200
+      ↳  14% — ✓ 45 / ✗ 272
+    ✗ edition details json
+      ↳  14% — ✓ 45 / ✗ 267
+    ✗ reservations 200
+      ↳  13% — ✓ 42 / ✗ 261
+    ✓ librarian login
+    ✗ librarian dashboard 200
+      ↳  14% — ✓ 18 / ✗ 105
+    ✗ librarian catalogue 200
+      ↳  13% — ✓ 16 / ✗ 104
+    ✗ librarian edition 200
+      ↳  13% — ✓ 16 / ✗ 103
+    ✗ loans 200
+      ↳  12% — ✓ 15 / ✗ 101
+    ✗ autocomplete json
+      ↳  13% — ✓ 15 / ✗ 99
+
+    HTTP
+    http_req_duration..............: avg=6.11s  min=16.29ms  med=4.7s   max=22.9s p(90)=12.58s p(95)=13.46s
+      { expected_response:true }...: avg=6.11s  min=16.29ms  med=4.7s   max=22.9s p(90)=12.58s p(95)=13.46s
+    http_req_failed................: 0.00%  0 out of 6428
+    http_reqs......................: 6428   15.005827/s
+
+    EXECUTION
+    iteration_duration.............: avg=16.64s min=258.11ms med=12.93s max=1m42s p(90)=27.66s p(95)=47.23s
+    iterations.....................: 2281   5.324874/s
+    vus............................: 4      min=0         max=200
+    vus_max........................: 200    min=200       max=200
+
+    NETWORK
+    data_received..................: 17 MB  40 kB/s
+    data_sent......................: 647 kB 1.5 kB/s
+
+
+
+
+running (7m08.4s), 000/200 VUs, 2281 complete and 84 interrupted iterations
+stress ✓ [======================================] 000/200 VUs  7m0s
+ERRO[0431] thresholds on metrics 'checks, http_req_duration' have been crossed 
+
