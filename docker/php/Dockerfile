@@ -35,6 +35,7 @@ RUN apt-get update \
 COPY --from=builder /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
 COPY --from=builder /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-app.ini
+COPY docker/php/www.conf /usr/local/etc/php-fpm.d/www.conf
 
 ARG UID=1000
 ARG GID=1000
@@ -66,3 +67,10 @@ CMD ["php-fpm"]
 FROM runtime AS dev
 
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+
+FROM runtime AS prod
+
+ENV APP_ENV=prod \
+    APP_DEBUG=0
+
+COPY docker/php/php-prod.ini /usr/local/etc/php/conf.d/zz-prod.ini
