@@ -1,0 +1,40 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Importer par ISBN — Médiathèque{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('librarian_books_index') }}">← Retour au catalogue</a> · <a href="{{ path('librarian_books_import') }}">Importer un lot d'ISBN</a></p>
+
+    <h1>Créer une fiche depuis Open Library</h1>
+    <p>La fiche est proposée à partir de l'ISBN, puis vous la confirmez avant enregistrement.</p>
+
+    <form method="post" action="{{ path('librarian_books_isbn_preview') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('isbn_preview') }}">
+
+        <p>
+            <label for="isbn">ISBN</label>
+            <input id="isbn" type="text" name="isbn" required placeholder="9782070409228" autocomplete="off">
+        </p>
+
+        <p>
+            <label for="format">Format</label>
+            <select id="format" name="format">
+                {% for format in formats %}
+                    <option value="{{ format.value }}">{{ format.label }}</option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <fieldset>
+            <legend>Exemplaires à créer</legend>
+            {% for library in libraries %}
+                <p>
+                    <label for="copies_{{ library.id }}">{{ library.code }} — {{ library.name }}</label>
+                    <input id="copies_{{ library.id }}" type="number" name="copies_{{ library.id }}" min="0" value="0">
+                </p>
+            {% endfor %}
+        </fieldset>
+
+        <button type="submit">Rechercher sur Open Library</button>
+    </form>
+{% endblock %}

@@ -31,7 +31,7 @@ trait CreatesDomainData
         return $library;
     }
 
-    protected function createUser(UserRole $role = UserRole::CLIENT, bool $active = true): User
+    protected function createDomainUser(UserRole $role = UserRole::CLIENT, bool $active = true): User
     {
         $id = ++self::$sequence;
         $user = (new User())
@@ -48,14 +48,22 @@ trait CreatesDomainData
         return $user;
     }
 
-    protected function createClient(bool $active = true): User
+    protected function createDomainClient(bool $active = true): User
     {
-        return $this->createUser(UserRole::CLIENT, $active);
+        return $this->createDomainUser(UserRole::CLIENT, $active);
     }
 
     protected function createLibrarian(): User
     {
-        return $this->createUser(UserRole::LIBRARIAN);
+        return $this->createDomainUser(UserRole::LIBRARIAN);
+    }
+
+    protected function createSubscribedClient(int $maxLoans = 2, bool $active = true): User
+    {
+        $client = $this->createDomainClient($active);
+        $this->createSubscription($client, $this->createPlan(maxLoans: $maxLoans));
+
+        return $client;
     }
 
     protected function createPlan(

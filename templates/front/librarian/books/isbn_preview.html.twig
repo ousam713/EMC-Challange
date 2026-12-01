@@ -1,0 +1,58 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Aperçu Open Library — Médiathèque{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('librarian_books_isbn') }}">← Recommencer</a> · <a href="{{ path('librarian_books_index') }}">Catalogue</a></p>
+
+    <h1>Aperçu de la fiche</h1>
+    <p>Données proposées par Open Library, à vérifier avant enregistrement.</p>
+
+    {% if existing %}
+        <div class="flash flash-error">
+            Cet ISBN est déjà présent dans le catalogue :
+            <a href="{{ path('librarian_books_show', {id: existing.id}) }}">{{ existing.title }}</a>.
+            L'import sera refusé.
+        </div>
+    {% endif %}
+
+    <table>
+        <tbody>
+            <tr><th>Titre</th><td>{{ metadata.title }}</td></tr>
+            <tr><th>Sous-titre</th><td>{{ metadata.subtitle ?: '—' }}</td></tr>
+            <tr><th>Auteurs</th><td>{{ metadata.authors is empty ? '—' : metadata.authors|join(', ') }}</td></tr>
+            <tr><th>Éditeur</th><td>{{ metadata.publisher ?: '—' }}</td></tr>
+            <tr><th>Publication</th><td>{{ metadata.publicationDate ? metadata.publicationDate|date('d/m/Y') : '—' }}</td></tr>
+            <tr><th>Pages</th><td>{{ metadata.numberOfPages ?: '—' }}</td></tr>
+            <tr><th>Langue</th><td>{{ metadata.language ?: '—' }}</td></tr>
+            <tr><th>Format</th><td>{{ format.label }}</td></tr>
+            <tr><th>Sujets</th><td>{{ metadata.subjects is empty ? '—' : metadata.subjects|join(', ') }}</td></tr>
+            <tr><th>ISBN</th><td>{{ metadata.isbn }}</td></tr>
+            <tr><th>Couverture</th><td>
+                {% if metadata.coverUrl %}
+                    <img src="{{ metadata.coverUrl }}" alt="Couverture de {{ metadata.title }}" width="120">
+                {% else %}
+                    —
+                {% endif %}
+            </td></tr>
+        </tbody>
+    </table>
+
+    <h2>Exemplaires à créer</h2>
+    <ul>
+        {% for library in libraries %}
+            <li>{{ library.code }} : {{ copies[library.id]|default(0) }}</li>
+        {% endfor %}
+    </ul>
+
+    <form method="post" action="{{ path('librarian_books_isbn_confirm') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('isbn_confirm') }}">
+        <input type="hidden" name="isbn" value="{{ metadata.isbn }}">
+        <input type="hidden" name="format" value="{{ format.value }}">
+        {% for library in libraries %}
+            <input type="hidden" name="copies_{{ library.id }}" value="{{ copies[library.id]|default(0) }}">
+        {% endfor %}
+
+        <button type="submit" {% if existing %}disabled{% endif %}>Confirmer l'import</button>
+    </form>
+{% endblock %}
