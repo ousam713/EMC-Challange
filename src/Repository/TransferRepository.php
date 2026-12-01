@@ -37,15 +37,25 @@ class TransferRepository extends ServiceEntityRepository
     /**
      * @return list<Transfer>
      */
-    public function findForIndex(?Library $library = null): array
+    public function findForIndex(?Library $library = null, ?string $status = null, ?string $q = null): array
     {
         $qb = $this->createQueryBuilder('t')
+            ->leftJoin('t.copy', 'c')
             ->orderBy('t.requestedAt', 'DESC')
             ->addOrderBy('t.id', 'DESC');
 
         if (null !== $library) {
             $qb->andWhere('(t.fromLibrary = :library OR t.toLibrary = :library)')
                 ->setParameter('library', $library);
+        }
+
+        if (null !== $status && '' !== $status) {
+            $qb->andWhere('t.status = :status')->setParameter('status', $status);
+        }
+
+        if (null !== $q && '' !== trim($q)) {
+            $qb->andWhere('c.inventoryCode LIKE :q OR t.notes LIKE :q')
+                ->setParameter('q', '%'.trim($q).'%');
         }
 
         return $qb->getQuery()->getResult();

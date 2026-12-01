@@ -1,0 +1,77 @@
+:root,
+.ea-dark-scheme {
+    --body-bg: #FAF6EF;
+    --content-bg: #FFFFFF;
+    --sidebar-bg: #F3EEE4;
+    --text-color: #1F2933;
+    --border-color: #E5E0D6;
+    --ea-primary: #9A3412;
+    --ea-primary-foreground: #FFFFFF;
+    --ea-primary-mix-base: #FFFFFF;
+    --ea-primary-contrast-base: #1F2933;
+    --bs-body-bg: #FAF6EF;
+    --bs-body-color: #1F2933;
+    --bs-border-color: #E5E0D6;
+}
+
+body {
+    background-color: #FAF6EF;
+}
+
+.content-header-title {
+    font-family: Georgia, "Times New Roman", serif;
+    color: #1F2933;
+}
+
+.content-top .content-search .form-widget {
+    background: #FFFFFF;
+    border: 1px solid #C9C1B2;
+    border-radius: 999px;
+    box-shadow: 0 1px 2px rgba(31, 41, 51, .06);
+    padding-inline: .9rem .75rem;
+}
+
+.content-top .content-search .form-widget:hover {
+    border-color: #9A3412;
+}
+
+.content-top .content-search .form-widget:focus-within {
+    border-color: #9A3412;
+    box-shadow: 0 0 0 3px rgba(154, 52, 18, .15);
+}
+
+.content-top .content-search .content-search-icon {
+    color: #9A3412;
+}
+
+.content-top .content-search input[type=search][name=query] {
+    color: #1F2933;
+}
+
+.content-top .content-search input[type=search][name=query]::placeholder {
+    color: #6B7280;
+}
+
+.sidebar-wrapper {
+    border-right: 1px solid #E5E0D6;
+}
+
+.content-wrapper .card {
+    background: #FFFFFF;
+    border: 1px solid #E5E0D6;
+    border-left: 3px solid #9A3412;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(31, 41, 51, .06);
+}
+
+.content-wrapper .card .text-muted {
+    color: #6B7280 !important;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    font-size: .75rem;
+}
+
+.content-wrapper .card .fs-3 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: #9A3412;
+}

@@ -16,6 +16,8 @@ use App\Enum\ReservationStatus;
 use App\Enum\UserRole;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
@@ -42,6 +44,12 @@ class DashboardController extends AbstractDashboardController
                 'Réservations en attente' => $this->count(Reservation::class, 'e.status = :status', ['status' => ReservationStatus::WAITING->value]),
             ],
         ]);
+    }
+
+    public function configureAssets(): Assets
+    {
+        return Assets::new()
+            ->addCssFile(Asset::new('css/admin.css'));
     }
 
     public function configureDashboard(): Dashboard

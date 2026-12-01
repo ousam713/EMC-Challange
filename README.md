@@ -4,7 +4,7 @@ Application de gestion d'un réseau de deux médiathèques, développée pour le
 
 ## État d'avancement
 
-**Niveaux 1 à 4 terminés** : modèle de données, back-office, services métier testés, espaces adhérent et bibliothécaire, recherche, statistiques et import Open Library.
+**Niveaux 1 à 5 terminés** : modèle de données, back-office, services métier testés, espaces adhérent et bibliothécaire, recherche, statistiques, import Open Library et livraison Docker documentée.
 
 | Niveau | Sujet | État |
 |---|---|---|
@@ -12,7 +12,7 @@ Application de gestion d'un réseau de deux médiathèques, développée pour le
 | 2 | Faire respecter les règles | Terminé |
 | 3 | En faire un produit | Terminé |
 | 4 | Ouvrir sur Open Library | Terminé |
-| 5 | Livrer avec Docker et `INSTALL.md` | À venir |
+| 5 | Livrer avec Docker et `INSTALL.md` | Terminé |
 
 ## Stack
 
@@ -25,8 +25,11 @@ Application de gestion d'un réseau de deux médiathèques, développée pour le
 
 ## Démarrage rapide
 
+Procédure complète, dépannage et notes de sécurité : [`INSTALL.md`](INSTALL.md).
+
 ```bash
-docker compose up -d
+cp .env.example .env
+docker compose up -d --build
 docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
 docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
 ```
@@ -96,16 +99,17 @@ La suite couvre les transitions d'entités, les calculs de prêt, les services m
 | `tests/Controller/IsbnImportControllerTest.php` | accès et formulaires d'import Open Library |
 | `tests/Controller/AdminClientOnboardingTest.php` | création d'un client et de son abonnement dans EasyAdmin |
 
-**État au 2026-12-01** : 64 tests et 228 assertions passent dans Docker et en CI. En CLI locale sans extension `intl`, le test EasyAdmin est ignoré car les champs de date requièrent `intl`.
+**État au 2026-12-01** : 64 tests et 239 assertions passent dans Docker et en CI. En CLI locale sans extension `intl`, le test EasyAdmin est ignoré car les champs de date requièrent `intl`.
 
 L'intégration continue GitHub Actions (`.github/workflows/ci.yml`) rejoue les lints Symfony/Twig/YAML et PHPUnit sur MySQL 8 à chaque push ou pull request vers `main` et `develop`.
 
-## Prochaines étapes
+## Installation
 
-- **Niveau 5** : `INSTALL.md` et environnement Docker finalisé.
+L'application se lance intégralement avec Docker Compose (PHP-FPM, Nginx, MySQL 8). La procédure détaillée — prérequis, variables, tests, tâches planifiées, dépannage et sécurité — est décrite dans [`INSTALL.md`](INSTALL.md).
 
 ## Documentation
 
+- [`INSTALL.md`](INSTALL.md) — installation Docker, exploitation et dépannage.
 - [`docs/MODELE.md`](docs/MODELE.md) — diagramme ERD et choix de modélisation.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — journal daté des décisions et réponses aux questions du sujet.
 - [`docs/USE_CASES.md`](docs/USE_CASES.md) — parcours de bout en bout, variantes et diagrammes d'état.

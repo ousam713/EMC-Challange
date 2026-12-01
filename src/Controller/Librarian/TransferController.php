@@ -23,11 +23,18 @@ class TransferController extends AbstractController
     }
 
     #[Route('/librarian/transfers', name: 'librarian_transfers_index', methods: ['GET'])]
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $status = (string) $request->query->get('status', '');
+        $library = $this->libraryRepository->find($request->query->getInt('library'));
+        $q = (string) $request->query->get('q', '');
+
         return $this->render('front/librarian/transfers/index.html.twig', [
-            'transfers' => $this->transferRepository->findForIndex(),
+            'transfers' => $this->transferRepository->findForIndex($library, $status, $q),
             'libraries' => $this->libraryRepository->findActive(),
+            'status' => $status,
+            'libraryId' => $library?->getId() ?? 0,
+            'q' => $q,
         ]);
     }
 

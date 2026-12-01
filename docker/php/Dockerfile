@@ -51,12 +51,16 @@ ENV COMPOSER_HOME=/home/app/.composer \
 
 WORKDIR /var/www/html
 
+COPY docker/php/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
 USER app
 
 EXPOSE 9000
 
 STOPSIGNAL SIGQUIT
 
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["php-fpm"]
 
 FROM runtime AS dev
