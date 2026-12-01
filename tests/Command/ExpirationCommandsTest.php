@@ -39,7 +39,7 @@ class ExpirationCommandsTest extends DatabaseTestCase
         $client = $this->createSubscribedClient();
         ['edition' => $edition] = $this->createEditionWithCopy($this->library);
         $loan = $this->openLoan($client, $edition);
-        $loan->setDueAt((new \DateTimeImmutable())->modify('-2 days'));
+        $loan->setDueAt((new \DateTimeImmutable())->modify('-36 hours'));
         $this->flush();
 
         $dryRun = $this->command('app:loans:mark-overdue');
