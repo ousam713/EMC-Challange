@@ -1,0 +1,141 @@
+❯ k6 run --out influxdb=http://127.0.0.1:8086/k6 k6/spike-test.js
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+WARN[0000] influxdb output has been deprecated and is planned for removal in k6 v3. We recommend using opentelemetry for all your metrics output. 
+
+     execution: local
+        script: k6/spike-test.js
+        output: InfluxDBv1 (http://127.0.0.1:8086)
+
+     scenarios: (100.00%) 1 scenario, 150 max VUs, 2m30s max duration (incl. graceful stop):
+              * spike: Up to 150 looping VUs for 2m20s over 6 stages (gracefulRampDown: 10s, exec: mixed, gracefulStop: 30s)
+
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0092] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0093] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0094] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0095] Request Failed                                error="Post \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0095] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0096] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0096] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0096] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0096] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0096] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0096] Request Failed                                error="Post \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0096] Request Failed                                error="Get \"http://127.0.0.1:8080/login\": request timeout"
+WARN[0096] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0096] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0096] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+WARN[0096] Request Failed                                error="Get \"http://127.0.0.1:8080/\": request timeout"
+
+  SUMMARY
+  checks.............: 98.76%
+  http_req_failed....: 3.11%
+  http_req_duration..: p(95)=1249ms p(99)=60001ms
+  iterations.........: 1026
+
+running (2m30.9s), 000/150 VUs, 1026 complete and 126 interrupted iterations
+spike ✓ [======================================] 001/150 VUs  2m20s
+

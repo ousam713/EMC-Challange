@@ -1,0 +1,408 @@
+{
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [
+      {
+        "name": "public browsing",
+        "path": "::public browsing",
+        "id": "bb2825fc71b9e372de7e3677168c3e44",
+        "groups": [],
+        "checks": [
+          {
+            "path": "::public browsing::home responds (<400)",
+            "id": "2a7d09584aba8218733a889a59a01502",
+            "passes": 1159,
+            "fails": 0,
+            "name": "home responds (<400)"
+          },
+          {
+            "name": "login page 200",
+            "path": "::public browsing::login page 200",
+            "id": "cf8ab58324cee84d46d870c78f4511a6",
+            "passes": 1159,
+            "fails": 0
+          }
+        ]
+      },
+      {
+        "groups": [],
+        "checks": [
+          {
+            "name": "client dashboard 200",
+            "path": "::client browsing::client dashboard 200",
+            "id": "80b2e7ce644cea7d0224268f073f8fbe",
+            "passes": 434,
+            "fails": 0
+          },
+          {
+            "passes": 434,
+            "fails": 0,
+            "name": "catalogue 200",
+            "path": "::client browsing::catalogue 200",
+            "id": "8fba6237d33a8acda0bcfce09c1b62e7"
+          },
+          {
+            "id": "986c445793a49fd8bfc3f28db2c32153",
+            "passes": 434,
+            "fails": 0,
+            "name": "catalogue search 200",
+            "path": "::client browsing::catalogue search 200"
+          },
+          {
+            "name": "edition page 200",
+            "path": "::client browsing::edition page 200",
+            "id": "985c2bfa5a1b2d07008ca9ac4d27c849",
+            "passes": 434,
+            "fails": 0
+          },
+          {
+            "fails": 0,
+            "name": "edition details json",
+            "path": "::client browsing::edition details json",
+            "id": "3f175709a185d3d53d134202dc8d1369",
+            "passes": 434
+          },
+          {
+            "name": "reservations 200",
+            "path": "::client browsing::reservations 200",
+            "id": "c7a298b4f577846dec072031139423ad",
+            "passes": 434,
+            "fails": 0
+          }
+        ],
+        "name": "client browsing",
+        "path": "::client browsing",
+        "id": "f36bd6ee22159da1430cb4297ad0b6c9"
+      },
+      {
+        "checks": [
+          {
+            "name": "librarian dashboard 200",
+            "path": "::librarian browsing::librarian dashboard 200",
+            "id": "1874ae5e62fcf40e49ba1db499d57981",
+            "passes": 143,
+            "fails": 0
+          },
+          {
+            "path": "::librarian browsing::librarian catalogue 200",
+            "id": "d2b58b1b89d9728a21e8471f093078e6",
+            "passes": 143,
+            "fails": 0,
+            "name": "librarian catalogue 200"
+          },
+          {
+            "fails": 0,
+            "name": "librarian edition 200",
+            "path": "::librarian browsing::librarian edition 200",
+            "id": "f478f421ef9630234dbd5dbf3576db68",
+            "passes": 143
+          },
+          {
+            "name": "loans 200",
+            "path": "::librarian browsing::loans 200",
+            "id": "905077e667a555bc7a639ff4dddb2417",
+            "passes": 143,
+            "fails": 0
+          },
+          {
+            "name": "autocomplete json",
+            "path": "::librarian browsing::autocomplete json",
+            "id": "1f75b477f6dea1ab2f152d7efc9f3b17",
+            "passes": 143,
+            "fails": 0
+          }
+        ],
+        "name": "librarian browsing",
+        "path": "::librarian browsing",
+        "id": "dce2fea794d3a9b7913e35855dd6d4fe",
+        "groups": []
+      }
+    ],
+    "checks": [
+      {
+        "name": "client login",
+        "path": "::client login",
+        "id": "fa3bb9cdfe8a296599c9b735567230e3",
+        "passes": 10,
+        "fails": 0
+      },
+      {
+        "id": "9ea6ad40e273aad3c0c5fdd7fc6f1b22",
+        "passes": 5,
+        "fails": 0,
+        "name": "librarian login",
+        "path": "::librarian login"
+      }
+    ]
+  },
+  "options": {
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "p(90)",
+      "p(95)",
+      "p(99)",
+      "max"
+    ],
+    "summaryTimeUnit": "",
+    "noColor": false
+  },
+  "state": {
+    "isStdOutTTY": true,
+    "isStdErrTTY": true,
+    "testRunDurationMs": 171870.883941
+  },
+  "metrics": {
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 5652,
+        "fails": 0
+      },
+      "thresholds": {
+        "rate>0.99": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 2.376980518165784,
+        "min": 0.039659,
+        "med": 0.128665,
+        "p(90)": 1.559788500000002,
+        "p(95)": 9.034197850000037,
+        "p(99)": 42.649369560000004,
+        "max": 54.448296
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 1736,
+        "rate": 10.100605525459075
+      }
+    },
+    "http_req_duration": {
+      "values": {
+        "med": 45.949158499999996,
+        "p(90)": 190.2944525,
+        "p(95)": 295.43322775000024,
+        "p(99)": 1025.5439232300112,
+        "max": 2628.576969,
+        "avg": 99.36826370970046,
+        "min": 4.902275
+      },
+      "thresholds": {
+        "p(95)<1000": {
+          "ok": true
+        },
+        "p(99)<2000": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_blocked": {
+      "values": {
+        "avg": 0.0170911723104057,
+        "min": 0.003637,
+        "med": 0.007206,
+        "p(90)": 0.0099631,
+        "p(95)": 0.012392150000000003,
+        "p(99)": 0.08387083000000312,
+        "max": 9.35181
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_tls_handshaking": {
+      "contains": "time",
+      "values": {
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 0,
+        "avg": 0,
+        "min": 0,
+        "med": 0
+      },
+      "type": "trend"
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 25,
+        "min": 23,
+        "max": 25
+      }
+    },
+    "http_req_failed": {
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 5670
+      },
+      "thresholds": {
+        "rate<0.01": {
+          "ok": true
+        }
+      },
+      "type": "rate"
+    },
+    "http_req_waiting": {
+      "contains": "time",
+      "values": {
+        "p(90)": 180.79705780000012,
+        "p(95)": 291.1338125500005,
+        "p(99)": 1017.8408982200019,
+        "max": 2583.356376,
+        "avg": 96.93447549418,
+        "min": 4.786278,
+        "med": 45.467144000000005
+      },
+      "type": "trend"
+    },
+    "dropped_iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 2,
+        "rate": 0.011636642310436722
+      }
+    },
+    "data_sent": {
+      "values": {
+        "count": 645657,
+        "rate": 3756.6397821148216
+      },
+      "type": "counter",
+      "contains": "data"
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 5670,
+        "rate": 32.98988095008811
+      }
+    },
+    "group_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 2604.438545600001,
+        "max": 4099.245661,
+        "avg": 767.3696962154381,
+        "min": 216.780142,
+        "med": 633.999091,
+        "p(90)": 1422.7091135,
+        "p(95)": 1771.1361465
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.002471343562610229,
+        "min": 0,
+        "med": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 2.146387
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 1,
+        "min": 0,
+        "max": 16
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "values": {
+        "min": 4.902275,
+        "med": 45.949158499999996,
+        "p(90)": 190.2944525,
+        "p(95)": 295.43322775000024,
+        "p(99)": 1025.5439232300112,
+        "max": 2628.576969,
+        "avg": 99.36826370970046
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_sending": {
+      "values": {
+        "p(95)": 0.10820095000000082,
+        "p(99)": 0.9485322200000019,
+        "max": 5.519014,
+        "avg": 0.056807697354497366,
+        "min": 0.011029,
+        "med": 0.019683,
+        "p(90)": 0.04328570000000002
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 77615265,
+        "rate": 451590.53831737925
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 1827.251851,
+        "p(99)": 2656.255158500006,
+        "max": 5581.88363,
+        "avg": 777.8681238064501,
+        "min": 216.847005,
+        "med": 634.717717,
+        "p(90)": 1447.406234
+      }
+    }
+  },
+  "setup_data": {
+    "editionIds": [
+      1020,
+      1019,
+      947,
+      948,
+      998,
+      944,
+      945,
+      933,
+      958,
+      1016,
+      946,
+      1034,
+      1041,
+      1040,
+      1023,
+      1024,
+      910,
+      909,
+      949,
+      932
+    ]
+  }
+}
