@@ -15,6 +15,8 @@ services:
     environment:
       APP_ENV: dev
       APP_DEBUG: "1"
+      APP_SECRET: ${APP_SECRET:-dev-only-change-me}
+      DEFAULT_URI: ${DEFAULT_URI:-http://127.0.0.1:8080}
       DATABASE_URL: "mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:-app}@mysql:3306/${MYSQL_DATABASE:-mediatheque}?serverVersion=8.0.32&charset=utf8mb4"
     read_only: true
     tmpfs:
