@@ -86,7 +86,7 @@ class CirculationServiceTest extends DatabaseTestCase
 
     public function testClientWithoutSubscriptionCannotRequest(): void
     {
-        $client = $this->createClient();
+        $client = $this->createDomainClient();
         ['edition' => $edition] = $this->createEditionWithCopy($this->library);
 
         $this->expectException(SubscriptionExpiredException::class);
@@ -314,7 +314,7 @@ class CirculationServiceTest extends DatabaseTestCase
 
     private function subscribedClient(int $maxLoans = 2, bool $active = true): User
     {
-        $client = $this->createClient($active);
+        $client = $this->createDomainClient($active);
         $this->createSubscription($client, $this->createPlan(maxLoans: $maxLoans));
 
         return $client;

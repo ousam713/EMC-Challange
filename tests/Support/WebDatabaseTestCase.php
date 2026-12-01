@@ -9,6 +9,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 abstract class WebDatabaseTestCase extends WebTestCase
 {
+    use CreatesDomainData;
+
     protected KernelBrowser $client;
     protected EntityManagerInterface $entityManager;
 
@@ -28,5 +30,29 @@ abstract class WebDatabaseTestCase extends WebTestCase
     {
         $this->entityManager->close();
         parent::tearDown();
+    }
+
+    protected function persist(object ...$entities): void
+    {
+        foreach ($entities as $entity) {
+            $this->entityManager->persist($entity);
+        }
+    }
+
+    protected function flush(): void
+    {
+        $this->entityManager->flush();
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $class
+     *
+     * @return T
+     */
+    protected function service(string $class): object
+    {
+        return self::getContainer()->get($class);
     }
 }
