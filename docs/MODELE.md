@@ -167,6 +167,8 @@ Conséquence : `Edition` ne porte pas de `total_copies`. La disponibilité se ca
 
 `Library` représente les deux médiathèques (`CENTRE`, `QUARTIER`). Chaque `Copy` appartient à exactement une bibliothèque. Un `Loan` conserve le lieu de retrait et le lieu de retour ; un `Transfer` porte le site d'origine et le site de destination. Les statistiques et la recherche pourront être filtrées par bibliothèque.
 
+Limite actuelle : un retour enregistré dans l'autre bibliothèque est historisé dans `Loan.returnLibrary`, mais ne modifie pas `Copy.library`. L'exemplaire reste rattaché à son site d'origine tant qu'un transfert explicite n'est pas réceptionné.
+
 ### 3.3 Comptes et formules
 
 Un seul `User` avec un champ `role` (`admin`, `librarian`, `client`) évite trois tables presque identiques. Les formules sont des données (`SubscriptionPlan`), pas des `if` dans le code : plafond de prêts, durée de prêt, réservations, mise de côté, prolongations et cotisation sont configurables. Un `Subscription` relie un adhérent à une formule avec des dates de début et de fin.
@@ -177,7 +179,9 @@ Un seul `User` avec un champ `role` (`admin`, `librarian`, `client`) évite troi
 
 ### 3.5 Réservations
 
-La réservation porte sur l'**édition** et sur un **site de retrait**. La file est ordonnée par `created_at ASC, id ASC`, matérialisée par `queue_position`. `held_copy_id` référence l'exemplaire mis de côté et `ready_until` stocke l'échéance de retrait (`reserved_hold`). Cette modélisation permet au retour d'un exemplaire de servir le premier adhérent en attente, puis de libérer ou réaffecter le même exemplaire à l'expiration.
+La réservation porte sur l'**édition** et sur un **site de retrait**. La file est ordonnée par `reserved_at ASC, id ASC`, matérialisée par `queue_position`. `held_copy_id` référence l'exemplaire mis de côté et `ready_until` stocke l'échéance de retrait (`reserved_hold`). Cette modélisation permet au retour d'un exemplaire de servir le premier adhérent en attente, puis de libérer ou réaffecter le même exemplaire à l'expiration.
+
+La réservation ne crée pas de transfert automatique : elle attend qu'un exemplaire devienne disponible sur le site choisi. Le transfert automatique appartient à la **demande d'emprunt**, qui le déclenche lorsqu'un exemplaire est disponible uniquement dans l'autre site.
 
 ### 3.6 Pénalités et transferts
 

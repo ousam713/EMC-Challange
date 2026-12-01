@@ -191,6 +191,31 @@ Point d’attention actuel : l’exemplaire n’est pas déplacé dans `Copy.lib
 
 ---
 
+## Couverture automatisée
+
+Les parcours ci-dessus sont vérifiés par les tests suivants :
+
+| Cas d’utilisation | Test |
+|---|---|
+| UC-01 création d’un client et de son abonnement | `tests/Controller/AdminClientOnboardingTest.php` |
+| UC-01 demande, approbation, retrait, retour | `tests/Feature/AdherentJourneyTest.php` |
+| UC-01 même parcours via les formulaires HTTP | `tests/Controller/ClientBorrowingFlowTest.php` |
+| UC-02 réservation et file d’attente | `tests/Service/CirculationServiceTest.php` et `tests/Command/ExpirationCommandsTest.php` |
+| UC-03 transfert entre sites | `tests/Feature/TransferJourneyTest.php` |
+| V4 retard et pénalité | `tests/Feature/AdherentJourneyTest.php` et `tests/Command/ExpirationCommandsTest.php` |
+| V5 prolongation | `tests/Service/CirculationServiceTest.php` |
+| V6 exemplaire perdu ou abîmé | `tests/Feature/PenaltyJourneyTest.php` |
+
+Exécution dans Docker :
+
+```bash
+docker compose exec -e APP_ENV=test php php bin/phpunit
+```
+
+État au 2026-12-01 : 49 tests et 178 assertions passent dans Docker et en CI. En CLI locale sans extension `intl`, le test EasyAdmin est ignoré.
+
+---
+
 ## Points d’attention actuels
 
 1. **Pénalités** : une pénalité impayée bloque bien les emprunts, mais il n’existe pas encore d’action UI pour la marquer `PAID` ou `WAIVED`. Les méthodes `PenaltyService::settle()` / `waive()` existent, mais aucune route ne les expose.

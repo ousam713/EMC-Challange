@@ -38,7 +38,7 @@ Les décisions sont datées et conservées dans l'ordre chronologique. Une déci
 
 ### Décision 6 — Réservation sur l'édition, file FIFO
 
-**Décision.** Une `Reservation` cible une édition et un site de retrait. La file est ordonnée par `created_at ASC, id ASC` et matérialisée par `queue_position`. Au retour d'un exemplaire, le premier `waiting` passe à `ready`, l'exemplaire passe à `reserved_hold` et `ready_until` fixe l'échéance de retrait.
+**Décision.** Une `Reservation` cible une édition et un site de retrait. La file est ordonnée par `reserved_at ASC, id ASC` et matérialisée par `queue_position`. Au retour d'un exemplaire, le premier `waiting` passe à `ready`, l'exemplaire passe à `reserved_hold` et `ready_until` fixe l'échéance de retrait.
 
 **Pourquoi.** Réserver un exemplaire précis serait injuste et rigide : le premier adhérent en attente doit recevoir le prochain exemplaire rendu, quel qu'il soit.
 
@@ -70,7 +70,9 @@ Non. Elles partagent une `Work`, mais chacune est une `Edition` distincte avec s
 
 ### 2. Un adhérent peut-il réserver un document disponible uniquement dans l'autre site ?
 
-Oui. La réservation porte sur l'édition et précise le site de retrait souhaité. Si l'exemplaire n'est disponible que dans l'autre site, un transfert est créé (niveau 2) puis l'exemplaire devient disponible au site de retrait.
+Oui. La réservation porte sur l'édition et précise le site de retrait souhaité. Elle n'exige pas qu'un exemplaire soit déjà présent sur ce site : l'adhérent entre dans la file et sera servi au prochain retour.
+
+La réservation **ne crée pas de transfert automatique**. C'est la **demande d'emprunt** qui crée un transfert lorsqu'un exemplaire est disponible uniquement dans l'autre site. Ce choix évite de déplacer un exemplaire pour une réservation qui peut être annulée ou expirée ; le transfert n'est déclenché que lorsqu'un adhérent est effectivement prêt à emprunter. Si le site de retrait ne possède aucun exemplaire, la réservation attend qu'un exemplaire y devienne disponible, par retour ou par transfert demandé par un bibliothécaire.
 
 ### 3. Combien de temps un document réservé reste-t-il mis de côté une fois revenu ?
 
@@ -85,7 +87,7 @@ Avec `Author` et `EditionContribution`. Une contribution relie une édition à u
 Le niveau 4 appliquera une politique de fusion prudente : compléter uniquement les champs vides, ne jamais écraser une valeur saisie manuellement sans confirmation, et présenter les différences au bibliothécaire avant enregistrement. Les ISBN manquants ou invalides sont rejetés avec un message explicite. Cette décision sera détaillée au niveau 4.
 
 
-## Niveau 2 — décisions de règles métier
+## 2026-11-30 — Niveau 2 : décisions de règles métier
 
 ### Décision 10 — Charge active d'un adhérent
 
@@ -131,11 +133,20 @@ Le niveau 4 appliquera une politique de fusion prudente : compléter uniquement 
 
 ### Décision 17 — Tests
 
-**Décision.** Tests unitaires des transitions d'entités et de `LoanPolicy`, tests d'intégration des services sur une base MySQL dédiée `mediatheque_test`, et tests fonctionnels de sécurité/connexion. La base de test est créée par `docker/mysql/init/01-test-database.sql`.
+**Décision.** La suite est organisée en quatre couches :
 
-**Pourquoi.** Les règles critiques (plafond, file, prolongation, pénalité, transfert) sont vérifiées sur le même moteur que la production.
+- **Unitaire** : transitions d'entités et calculs de `LoanPolicy`.
+- **Service** : règles métier sur MySQL, via `DatabaseTestCase` et des transactions annulées après chaque test.
+- **Fonctionnel HTTP** : connexion, formulaires, CSRF, redirections et parcours complets avec `WebDatabaseTestCase`, `KernelBrowser` et DomCrawler.
+- **Commandes** : exécution de `app:loans:mark-overdue`, `app:reservations:expire` et `app:requests:expire-approvals` avec `CommandTester`, y compris `--dry-run` et idempotence.
 
-## Niveau 3 — décisions de produit
+La base de test est `mediatheque_test`, créée par `docker/mysql/init/01-test-database.sql` et par le workflow CI. Le suffixe `_test` est ajouté automatiquement par Doctrine en environnement `test`.
+
+**État au 2026-12-01.** 49 tests et 178 assertions passent dans Docker et en CI. En CLI locale sans extension `intl`, le test de création d'un adhérent via EasyAdmin est ignoré, car les champs de date d'EasyAdmin exigent `intl`.
+
+**Pourquoi.** Les règles critiques (plafond, file, prolongation, pénalité, transfert) sont vérifiées sur le même moteur que la production, et les parcours d'interface ne sont pas seulement testés au niveau des services.
+
+## 2026-11-30 — Niveau 3 : décisions de produit
 
 ### Décision 18 — Interface volontairement simple
 
@@ -155,7 +166,36 @@ Le niveau 4 appliquera une politique de fusion prudente : compléter uniquement 
 
 **Pourquoi.** Les métriques du sujet sont couvertes sans ajouter une dépendance de génération de fichiers.
 
-## Journal du 2026-11-30
+## 2026-11-30 — Corrections, CI et documentation
+
+### Décision 21 — Abonnement créé explicitement par l'administrateur
+
+**Décision.** La création d'un compte `ROLE_CLIENT` ne crée plus automatiquement un abonnement. L'administrateur doit créer l'abonnement dans `/admin/subscription/new`, en choisissant la formule et les dates.
+
+**Historique.** Un premier correctif (`43e14f1`) avait ajouté la création automatique d'un abonnement `Découverte` actif. Il a été retiré par `3047454`, avec son test (`f3c6725`), après revue du comportement. L'historique Git conserve cet aller-retour, ce qui documente la décision.
+
+**Pourquoi.** Un abonnement actif créé implicitement donne immédiatement le droit d'emprunter sans que l'administrateur ait choisi la formule, la date de début ou la date de fin. Pour un service payant, ce choix doit rester explicite et auditable. Un compte client sans abonnement reste utilisable pour se connecter et consulter le catalogue, mais les emprunts sont refusés par `SubscriptionExpiredException`.
+
+### Décision 22 — Intégration continue GitHub Actions
+
+**Décision.** Le workflow `.github/workflows/ci.yml` s'exécute sur les pushes et pull requests vers `main` et `develop`. Il démarre un service MySQL 8, installe les dépendances Composer, crée `mediatheque_test`, vérifie le conteneur Symfony, les templates Twig et les fichiers YAML, puis lance PHPUnit.
+
+**Pourquoi.** Les règles métier et les parcours HTTP dépendent de MySQL et de la configuration Symfony. La CI rejoue ces vérifications sur une machine propre et empêche une régression d'atteindre `develop` ou `main`.
+
+### Décision 23 — Cas d'utilisation documentés et testés de bout en bout
+
+**Décision.** Le parcours « création d'un adhérent → demande → approbation → retrait → retour », ainsi que les réservations, transferts, prolongations et pénalités, sont décrits dans `docs/USE_CASES.md` et couverts par des tests dédiés :
+
+- `AdherentJourneyTest` : parcours principal et pénalité de retard.
+- `TransferJourneyTest` : transfert automatique, réception et règles d'annulation.
+- `PenaltyJourneyTest` : exemplaire perdu ou abîmé.
+- `ExpirationCommandsTest` : commandes planifiées, `--dry-run` et idempotence.
+- `ClientBorrowingFlowTest` : parcours HTTP complet avec formulaires et CSRF.
+- `AdminClientOnboardingTest` : création d'un client et de son abonnement dans EasyAdmin.
+
+**Pourquoi.** Le sujet évalue à la fois les règles, les tests et l'historique. Relier chaque parcours documenté à un test nommé rend la couverture vérifiable et facilite la démonstration orale.
+
+## Journal du 2026-11-30 — niveau 1
 
 1. Choix du sujet 4 et lecture du cahier des charges.
 2. Modélisation Work / Edition / Copy, deux bibliothèques, comptes et formules.
@@ -164,3 +204,29 @@ Le niveau 4 appliquera une politique de fusion prudente : compléter uniquement 
 5. Fixtures réalistes : 2 bibliothèques, 175 éditions, 608 exemplaires, 120 adhérents, 325 prêts, 455 demandes, 65 réservations et 25 pénalités.
 6. Back-office EasyAdmin avec tableau de bord, CRUD catalogue/comptes et connexion par rôle.
 7. Rédaction de `docs/MODELE.md` et de ce journal.
+
+## Journal du 2026-11-30 — niveaux 2 et 3
+
+1. Liaison des demandes et réservations aux exemplaires (`9e39fbd`).
+2. Ajout des repositories et services de circulation (`a07cd54`).
+3. Sécurité par rôles et voters, plus les trois commandes planifiées (`c5762fc`).
+4. Tests des règles de circulation et de la file de réservation (`1f55452`).
+5. Espace adhérent : catalogue, recherche, demandes, réservations, historique et profil (`a76af01`).
+6. Espace bibliothécaire : demandes, prêts, réservations, transferts, catalogue et historique (`320ce27`).
+7. Statistiques, protections de comptes et navigation avec le compte connecté (`af63b35`, `90eb4a1`).
+8. Documentation des règles de niveaux 2 et 3 (`5be37e1`) et choix d'un compte de démonstration actif (`259ea1a`).
+
+## Journal du 2026-11-30 — corrections, CI et décisions
+
+1. Création automatique d'un abonnement pour les nouveaux clients (`43e14f1`), puis retrait après revue (`3047454`).
+2. Tests d'accès au back-office des demandes (`274f05f`).
+3. Fusion des pull requests #2, #3 et #4 dans `develop`, sans suppression des branches.
+4. Ajout du workflow GitHub Actions (`68fcf0a`).
+5. Ajout de `docs/USE_CASES.md` et des diagrammes d'état (`bed0cb8`).
+
+## Journal du 2026-12-01 — tests de bout en bout
+
+1. Extension du support de test HTTP pour réutiliser les fabriques de données (`WebDatabaseTestCase`).
+2. Ajout des tests de parcours adhérent, transfert, pénalité et onboarding administrateur.
+3. Ajout des tests des commandes planifiées, avec `--dry-run` et vérification d'idempotence.
+4. Suite complète : 49 tests et 178 assertions dans Docker ; un test ignoré en CLI locale sans `intl`.

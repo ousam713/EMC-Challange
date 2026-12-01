@@ -71,6 +71,25 @@ Les adhérents disposent de leur espace personnel ; le back-office des comptes, 
 - Statistiques : prêts, taux de retard, adhérents actifs, durée moyenne, rotation, documents les plus et jamais empruntés, activité par site.
 - Commandes planifiées : `app:loans:mark-overdue`, `app:reservations:expire`, `app:requests:expire-approvals`.
 
+## Tests automatisés
+
+La suite couvre les transitions d'entités, les calculs de prêt, les services métier sur MySQL, les parcours HTTP avec formulaires et CSRF, ainsi que les commandes planifiées.
+
+| Fichier | Couverture |
+|---|---|
+| `tests/Unit/` | `LoanPolicy`, transitions d'état |
+| `tests/Service/CirculationServiceTest.php` | plafonds, file de réservation, prolongations, transferts |
+| `tests/Feature/AdherentJourneyTest.php` | demande → approbation → retrait → retour, retard |
+| `tests/Feature/TransferJourneyTest.php` | transfert automatique, réception, annulation |
+| `tests/Feature/PenaltyJourneyTest.php` | exemplaire perdu ou abîmé |
+| `tests/Command/ExpirationCommandsTest.php` | commandes, `--dry-run`, idempotence |
+| `tests/Controller/ClientBorrowingFlowTest.php` | parcours HTTP complet |
+| `tests/Controller/AdminClientOnboardingTest.php` | création d'un client et de son abonnement dans EasyAdmin |
+
+**État au 2026-12-01** : 49 tests et 178 assertions passent dans Docker et en CI. En CLI locale sans extension `intl`, le test EasyAdmin est ignoré car les champs de date requièrent `intl`.
+
+L'intégration continue GitHub Actions (`.github/workflows/ci.yml`) rejoue les lints Symfony/Twig/YAML et PHPUnit sur MySQL 8 à chaque push ou pull request vers `main` et `develop`.
+
 ## Prochaines étapes
 
 - **Niveau 4** : import Open Library à l'unité et par lot.
@@ -80,7 +99,9 @@ Les adhérents disposent de leur espace personnel ; le back-office des comptes, 
 
 - [`docs/MODELE.md`](docs/MODELE.md) — diagramme ERD et choix de modélisation.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — journal daté des décisions et réponses aux questions du sujet.
+- [`docs/USE_CASES.md`](docs/USE_CASES.md) — parcours de bout en bout, variantes et diagrammes d'état.
 - [`docs/GitFlow.md`](docs/GitFlow.md) — organisation des branches et convention de commits.
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — intégration continue GitHub Actions.
 
 ## Commandes utiles
 
@@ -98,7 +119,10 @@ docker compose exec php php bin/console debug:router
 docker compose exec mysql mysql -uroot -proot -e \
   "CREATE DATABASE IF NOT EXISTS mediatheque_test; GRANT ALL ON mediatheque_test.* TO 'app'@'%';"
 
-# Lancer les tests
+# Lancer les tests dans Docker (recommandé, avec intl et MySQL)
+docker compose exec -e APP_ENV=test php php bin/phpunit
+
+# Lancer les tests en local (le test EasyAdmin est ignoré sans intl)
 php bin/phpunit
 ```
 
