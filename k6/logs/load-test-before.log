@@ -1,0 +1,92 @@
+❯ k6 run --out influxdb=http://127.0.0.1:8086/k6 k6/load-test.js
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+WARN[0000] influxdb output has been deprecated and is planned for removal in k6 v3. We recommend using opentelemetry for all your metrics output. 
+
+     execution: local
+        script: k6/load-test.js
+        output: InfluxDBv1 (http://127.0.0.1:8086)
+
+     scenarios: (100.00%) 3 scenarios, 30 max VUs, 3m0s max duration (incl. graceful stop):
+              * anonymous: Up to 10 looping VUs for 2m50s over 3 stages (gracefulRampDown: 10s, exec: anonymous, gracefulStop: 30s)
+              * clients: Up to 15 looping VUs for 2m50s over 3 stages (gracefulRampDown: 10s, exec: clients, gracefulStop: 30s)
+              * librarians: Up to 5 looping VUs for 2m50s over 3 stages (gracefulRampDown: 10s, exec: librarians, gracefulStop: 30s)
+
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✗ 'rate>0.99' rate=35.51%
+
+    http_req_duration
+    ✗ 'p(95)<1000' p(95)=11.14s
+    ✗ 'p(99)<2000' p(99)=11.91s
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 2230   12.663641/s
+    checks_succeeded...: 35.51% 792 out of 2230
+    checks_failed......: 64.48% 1438 out of 2230
+
+    ✓ home responds (<400)
+    ✓ client login
+    ✓ login page 200
+    ✗ client dashboard 200
+      ↳  7% — ✓ 15 / ✗ 186
+    ✗ catalogue 200
+      ↳  7% — ✓ 15 / ✗ 185
+    ✗ catalogue search 200
+      ↳  7% — ✓ 15 / ✗ 185
+    ✗ edition page 200
+      ↳  7% — ✓ 15 / ✗ 185
+    ✗ edition details json
+      ↳  7% — ✓ 15 / ✗ 185
+    ✗ reservations 200
+      ↳  7% — ✓ 15 / ✗ 185
+    ✓ librarian login
+    ✗ librarian dashboard 200
+      ↳  7% — ✓ 5 / ✗ 66
+    ✗ librarian catalogue 200
+      ↳  7% — ✓ 5 / ✗ 66
+    ✗ librarian edition 200
+      ↳  7% — ✓ 5 / ✗ 65
+    ✗ loans 200
+      ↳  7% — ✓ 5 / ✗ 65
+    ✗ autocomplete json
+      ↳  7% — ✓ 5 / ✗ 65
+
+    HTTP
+    http_req_duration..............: avg=1.86s min=28.51ms  med=451.98ms max=14.05s p(90)=10.47s p(95)=11.14s
+      { expected_response:true }...: avg=1.86s min=28.51ms  med=451.98ms max=14.05s p(90)=10.47s p(95)=11.14s
+    http_req_failed................: 0.00%  0 out of 2253
+    http_reqs......................: 2253   12.794253/s
+
+    EXECUTION
+    iteration_duration.............: avg=7.47s min=332.79ms med=6.67s    max=33.41s p(90)=13.83s p(95)=14.27s
+    iterations.....................: 597    3.390222/s
+    vus............................: 1      min=0         max=30
+    vus_max........................: 30     min=30        max=30
+
+    NETWORK
+    data_received..................: 4.9 MB 28 kB/s
+    data_sent......................: 264 kB 1.5 kB/s
+
+
+
+
+running (2m56.1s), 00/30 VUs, 597 complete and 4 interrupted iterations
+anonymous  ✓ [======================================] 00/10 VUs  2m50s
+clients    ✓ [======================================] 00/15 VUs  2m50s
+librarians ✓ [======================================] 0/5 VUs    2m50s
+ERRO[0179] thresholds on metrics 'checks, http_req_duration' have been crossed 
+

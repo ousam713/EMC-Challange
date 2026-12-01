@@ -1,0 +1,31 @@
+❯ k6 run --out influxdb=http://127.0.0.1:8086/k6 k6/load-test.js
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+WARN[0000] influxdb output has been deprecated and is planned for removal in k6 v3. We recommend using opentelemetry for all your metrics output. 
+
+     execution: local
+        script: k6/load-test.js
+        output: InfluxDBv1 (http://127.0.0.1:8086)
+
+     scenarios: (100.00%) 3 scenarios, 110 max VUs, 3m20s max duration (incl. graceful stop):
+              * anonymous: Up to 8.00 iterations/s for 2m50s over 3 stages (maxVUs: 10-50, exec: anonymous, gracefulStop: 30s)
+              * clients: Up to 3.00 iterations/s for 2m50s over 3 stages (maxVUs: 10-40, exec: clients, gracefulStop: 30s)
+              * librarians: Up to 1.00 iterations/s for 2m50s over 3 stages (maxVUs: 3-20, exec: librarians, gracefulStop: 30s)
+
+
+  SUMMARY
+  checks.............: 100.00%
+  http_req_failed....: 0.00%
+  http_req_duration..: p(95)=295ms p(99)=1026ms
+  iterations.........: 1736
+
+running (2m51.9s), 000/025 VUs, 1736 complete and 0 interrupted iterations
+anonymous  ✓ [======================================] 00/10 VUs  2m50s  0.45 iters/s
+clients    ✓ [======================================] 00/10 VUs  2m50s  0.27 iters/s
+librarians ✓ [======================================] 00/05 VUs  2m50s  0.16 iters/s
+

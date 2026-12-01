@@ -1,0 +1,19 @@
+# Production override.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Differences from the default (dev) stack:
+#   - php image is built from the `prod` target (APP_ENV=prod, APP_DEBUG=0,
+#     opcache.validate_timestamps=0);
+#   - the entrypoint warms up the prod cache on start.
+# MySQL data and the source bind-mount are inherited from docker-compose.yml.
+
+services:
+  php:
+    image: mediatheque-php:prod
+    build:
+      target: prod
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: "0"

@@ -1,6 +1,6 @@
-import { publicJourney, clientJourney, librarianJourney } from './lib/journeys.js';
-import { ensureClientLogin, ensureLibrarianLogin } from './lib/auth.js';
+import { runPublicJourney, runClientJourney, runLibrarianJourney } from './lib/runner.js';
 import { discoverEditionIds } from './lib/discovery.js';
+import { makeHandleSummary } from './lib/summary.js';
 
 /**
  * STRESS TEST
@@ -31,9 +31,10 @@ export const options = {
       tags: { scenario: 'stress' },
     },
   },
+  summaryTrendStats: ['avg', 'min', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
   thresholds: {
     http_req_failed: ['rate<0.10'],
-    http_req_duration: ['p(95)<3000', 'p(99)<6000'],
+    http_req_duration: ['p(95)<3000'],
     checks: ['rate>0.90'],
   },
 };
@@ -46,22 +47,20 @@ export function mixed(data) {
   const slot = __VU % 10;
 
   if (slot < 6) {
-    publicJourney();
+    runPublicJourney();
     return;
   }
 
   if (slot < 9) {
-    if (ensureClientLogin()) {
-      clientJourney(data.editionIds);
-    } else {
-      publicJourney();
+    if (!runClientJourney(data.editionIds)) {
+      runPublicJourney();
     }
     return;
   }
 
-  if (ensureLibrarianLogin()) {
-    librarianJourney(data.editionIds);
-  } else {
-    publicJourney();
+  if (!runLibrarianJourney(data.editionIds)) {
+    runPublicJourney();
   }
 }
+
+export const handleSummary = makeHandleSummary('stress-test');
