@@ -1,0 +1,70 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Import par lot — Médiathèque{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('librarian_books_index') }}">← Retour au catalogue</a> · <a href="{{ path('librarian_books_isbn') }}">Import à l'unité</a></p>
+
+    <h1>Importer un lot d'ISBN</h1>
+    <p>Un ISBN par ligne ou séparés par des virgules. Chaque ISBN est traité indépendamment.</p>
+
+    <form method="post" action="{{ path('librarian_books_import') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('isbn_import_batch') }}">
+
+        <p>
+            <label for="isbns">ISBN</label>
+            <textarea id="isbns" name="isbns" rows="6" cols="40" required>{{ isbns }}</textarea>
+        </p>
+
+        <p>
+            <label for="format">Format</label>
+            <select id="format" name="format">
+                {% for format in formats %}
+                    <option value="{{ format.value }}">{{ format.label }}</option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <fieldset>
+            <legend>Exemplaires à créer pour chaque fiche</legend>
+            {% for library in libraries %}
+                <p>
+                    <label for="copies_{{ library.id }}">{{ library.code }} — {{ library.name }}</label>
+                    <input id="copies_{{ library.id }}" type="number" name="copies_{{ library.id }}" min="0" value="0">
+                </p>
+            {% endfor %}
+        </fieldset>
+
+        <button type="submit">Lancer l'import</button>
+    </form>
+
+    {% if report is not null %}
+        <h2>Rapport d'import</h2>
+        {% if report is empty %}
+            <div class="empty">Aucun ISBN exploitable fourni.</div>
+        {% else %}
+            <table>
+                <thead><tr><th>ISBN</th><th>Statut</th><th>Détail</th><th></th></tr></thead>
+                <tbody>
+                {% for row in report %}
+                    <tr>
+                        <td>{{ row.isbn }}</td>
+                        <td>
+                            {% if row.status == 'success' %}Importé
+                            {% elseif row.status == 'conflict' %}Déjà présent
+                            {% elseif row.status == 'not_found' %}Introuvable
+                            {% else %}Erreur{% endif %}
+                        </td>
+                        <td>{{ row.title ?: row.message }}</td>
+                        <td>
+                            {% if row.editionId %}
+                                <a href="{{ path('librarian_books_show', {id: row.editionId}) }}">Voir la fiche</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    {% endif %}
+{% endblock %}

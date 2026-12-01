@@ -4,7 +4,11 @@
 
 {% block body %}
     <h1>Catalogue</h1>
-    <p><a href="{{ path('admin_edition_new') }}">Ajouter une édition dans le back-office</a></p>
+    <p>
+        <a href="{{ path('librarian_books_isbn') }}">Créer une fiche depuis un ISBN</a> ·
+        <a href="{{ path('librarian_books_import') }}">Importer un lot d'ISBN</a> ·
+        <a href="{{ path('admin_edition_new') }}">Ajouter une édition dans le back-office</a>
+    </p>
 
     <form class="filters" method="get" action="{{ path('librarian_books_search') }}">
         <input type="text" name="q" value="{{ q }}" placeholder="Titre, auteur, ISBN, catégorie…">

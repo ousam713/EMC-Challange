@@ -84,7 +84,7 @@ Avec `Author` et `EditionContribution`. Une contribution relie une édition à u
 
 ### 5. Que faire quand Open Library renvoie des données incomplètes ou différentes de celles du catalogue ?
 
-Le niveau 4 appliquera une politique de fusion prudente : compléter uniquement les champs vides, ne jamais écraser une valeur saisie manuellement sans confirmation, et présenter les différences au bibliothécaire avant enregistrement. Les ISBN manquants ou invalides sont rejetés avec un message explicite. Cette décision sera détaillée au niveau 4.
+Open Library est une **source de proposition**, jamais une source de vérité. Le bibliothécaire voit un aperçu des champs récupérés et confirme l'import ; le catalogue n'est jamais écrasé automatiquement. Concrètement : un ISBN inconnu renvoie « introuvable » et le bibliothécaire peut saisir la fiche manuellement ; les champs absents restent vides (aucune invention de pages ni de date) ; les dates sont analysées de façon tolérante (`1985`, `September 10, 1999`) avec repli sur l'année ; un échec de récupération d'un auteur n'annule pas la notice ; un ISBN déjà présent est signalé comme conflit et n'est pas dupliqué ; un import par lot traite chaque ISBN indépendamment et produit un rapport (importé, introuvable, déjà présent, erreur) sans interrompre le reste. Les sujets Open Library ne créent pas de catégories automatiquement.
 
 
 ## 2026-11-30 — Niveau 2 : décisions de règles métier
@@ -230,3 +230,38 @@ La base de test est `mediatheque_test`, créée par `docker/mysql/init/01-test-d
 2. Ajout des tests de parcours adhérent, transfert, pénalité et onboarding administrateur.
 3. Ajout des tests des commandes planifiées, avec `--dry-run` et vérification d'idempotence.
 4. Suite complète : 49 tests et 178 assertions dans Docker ; un test ignoré en CLI locale sans `intl`.
+
+## 2026-12-01 — Niveau 4 : import Open Library
+
+### Décision 24 — Open Library derrière une interface
+
+**Décision.** Le client Open Library implémente `BookMetadataProvider` et renvoie un DTO typé `BookMetadata`. Un mapper sépare la lecture du JSON de la création des entités, et `EditionImportService` porte le cas d'usage d'import.
+
+**Pourquoi.** Le test peut fournir une doublure en mémoire sans réseau, et l'API externe reste remplaçable sans toucher aux contrôleurs ni au modèle.
+
+### Décision 25 — Aperçu puis confirmation
+
+**Décision.** L'import à l'unité suit trois étapes : formulaire ISBN, aperçu des données proposées, puis confirmation. La confirmation relit Open Library avant de créer la fiche, afin qu'aucune valeur d'aperçu ne puisse être altérée côté client.
+
+**Pourquoi.** Le sujet demande de gérer les données incomplètes ou différentes : le bibliothécaire garde le dernier mot et le catalogue reste la source de vérité.
+
+### Décision 26 — Exemplaires et doublons
+
+**Décision.** Le formulaire demande le nombre d'exemplaires par site ; le service crée les `Copy` correspondants avec un code d'inventaire déterministe. Un ISBN déjà présent au catalogue est refusé (conflit), y compris dans un lot.
+
+**Pourquoi.** La fiche importée est immédiatement utilisable en circulation, et l'unicité ISBN est garantie de façon symétrique entre l'unité et le lot.
+
+### Décision 27 — Lot robuste et rapport par ISBN
+
+**Décision.** L'import par lot découpe la saisie (lignes, virgules, points-virgules), traite chaque ISBN isolément et renvoie un rapport `success`, `not_found`, `conflict` ou `error`. Une erreur n'interrompt jamais les ISBN suivants.
+
+**Pourquoi.** Une notice manquante ou un doublon ne doit pas faire échouer tout un lot de saisie.
+
+## Journal du 2026-12-01 — niveau 4
+
+1. Ajout du DTO, de l'interface, du client HTTP et du mapper Open Library, avec exceptions dédiées.
+2. Ajout de `EditionImportService` : aperçu, création de l'œuvre/édition/éditeur/contributeurs et exemplaires par site, refus des doublons.
+3. Ajout de l'import par lot avec rapport détaillé par ISBN.
+4. Ajout des écrans bibliothécaire (unitaire, aperçu, lot) et des liens depuis le catalogue.
+5. Tests du client avec `MockHttpClient`, du service d'import et des accès/formulaires.
+6. Suite complète : 64 tests et 228 assertions ; un test ignoré en CLI locale sans `intl`.

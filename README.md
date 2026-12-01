@@ -4,14 +4,14 @@ Application de gestion d'un réseau de deux médiathèques, développée pour le
 
 ## État d'avancement
 
-**Niveaux 1 à 3 terminés** : modèle de données, back-office, services métier testés, espaces adhérent et bibliothécaire, recherche et statistiques.
+**Niveaux 1 à 4 terminés** : modèle de données, back-office, services métier testés, espaces adhérent et bibliothécaire, recherche, statistiques et import Open Library.
 
 | Niveau | Sujet | État |
 |---|---|---|
 | 1 | Modéliser | Terminé |
 | 2 | Faire respecter les règles | Terminé |
 | 3 | En faire un produit | Terminé |
-| 4 | Ouvrir sur Open Library | À venir |
+| 4 | Ouvrir sur Open Library | Terminé |
 | 5 | Livrer avec Docker et `INSTALL.md` | À venir |
 
 ## Stack
@@ -71,28 +71,37 @@ Les adhérents disposent de leur espace personnel ; le back-office des comptes, 
 - Statistiques : prêts, taux de retard, adhérents actifs, durée moyenne, rotation, documents les plus et jamais empruntés, activité par site.
 - Commandes planifiées : `app:loans:mark-overdue`, `app:reservations:expire`, `app:requests:expire-approvals`.
 
+## Ce qui fonctionne au niveau 4
+
+- Récupération d'une notice Open Library à partir d'un ISBN (titre, sous-titre, auteurs, éditeur, date, pages, langue, sujets, couverture).
+- Aperçu avant enregistrement : le bibliothécaire vérifie les données proposées puis confirme la création.
+- Création de la fiche complète (œuvre, édition, éditeur, contributeurs) et des exemplaires par site, avec ISBN déjà présent signalé comme conflit.
+- Import par lot : chaque ISBN est traité indépendamment et le rapport indique importé / introuvable / déjà présent / erreur, sans interrompre le lot.
+- Aucune donnée du catalogue n'est écrasée : Open Library sert uniquement de proposition.
+
 ## Tests automatisés
 
 La suite couvre les transitions d'entités, les calculs de prêt, les services métier sur MySQL, les parcours HTTP avec formulaires et CSRF, ainsi que les commandes planifiées.
 
 | Fichier | Couverture |
 |---|---|
-| `tests/Unit/` | `LoanPolicy`, transitions d'état |
+| `tests/Unit/` | `LoanPolicy`, transitions d'état, client Open Library |
 | `tests/Service/CirculationServiceTest.php` | plafonds, file de réservation, prolongations, transferts |
+| `tests/Service/EditionImportServiceTest.php` | import ISBN, exemplaires par site, lot, doublons |
 | `tests/Feature/AdherentJourneyTest.php` | demande → approbation → retrait → retour, retard |
 | `tests/Feature/TransferJourneyTest.php` | transfert automatique, réception, annulation |
 | `tests/Feature/PenaltyJourneyTest.php` | exemplaire perdu ou abîmé |
 | `tests/Command/ExpirationCommandsTest.php` | commandes, `--dry-run`, idempotence |
 | `tests/Controller/ClientBorrowingFlowTest.php` | parcours HTTP complet |
+| `tests/Controller/IsbnImportControllerTest.php` | accès et formulaires d'import Open Library |
 | `tests/Controller/AdminClientOnboardingTest.php` | création d'un client et de son abonnement dans EasyAdmin |
 
-**État au 2026-12-01** : 49 tests et 178 assertions passent dans Docker et en CI. En CLI locale sans extension `intl`, le test EasyAdmin est ignoré car les champs de date requièrent `intl`.
+**État au 2026-12-01** : 64 tests et 228 assertions passent dans Docker et en CI. En CLI locale sans extension `intl`, le test EasyAdmin est ignoré car les champs de date requièrent `intl`.
 
 L'intégration continue GitHub Actions (`.github/workflows/ci.yml`) rejoue les lints Symfony/Twig/YAML et PHPUnit sur MySQL 8 à chaque push ou pull request vers `main` et `develop`.
 
 ## Prochaines étapes
 
-- **Niveau 4** : import Open Library à l'unité et par lot.
 - **Niveau 5** : `INSTALL.md` et environnement Docker finalisé.
 
 ## Documentation
