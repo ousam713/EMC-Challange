@@ -23,6 +23,35 @@ body {
     color: #1F2933;
 }
 
+.content-top .content-search .form-widget {
+    background: #FFFFFF;
+    border: 1px solid #C9C1B2;
+    border-radius: 999px;
+    box-shadow: 0 1px 2px rgba(31, 41, 51, .06);
+    padding-inline: .9rem .75rem;
+}
+
+.content-top .content-search .form-widget:hover {
+    border-color: #9A3412;
+}
+
+.content-top .content-search .form-widget:focus-within {
+    border-color: #9A3412;
+    box-shadow: 0 0 0 3px rgba(154, 52, 18, .15);
+}
+
+.content-top .content-search .content-search-icon {
+    color: #9A3412;
+}
+
+.content-top .content-search input[type=search][name=query] {
+    color: #1F2933;
+}
+
+.content-top .content-search input[type=search][name=query]::placeholder {
+    color: #6B7280;
+}
+
 .sidebar-wrapper {
     border-right: 1px solid #E5E0D6;
 }
