@@ -25,7 +25,8 @@ class TransferCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Transfert')
             ->setEntityLabelInPlural('Transferts')
             ->setPageTitle(Crud::PAGE_INDEX, 'Transferts entre sites')
-            ->setDefaultSort(['requestedAt' => 'DESC']);
+            ->setDefaultSort(['requestedAt' => 'DESC'])
+            ->setSearchFields(['copy.inventoryCode', 'fromLibrary.name', 'toLibrary.name', 'notes']);
     }
 
     public function configureFields(string $pageName): iterable
