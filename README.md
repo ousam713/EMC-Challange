@@ -28,6 +28,7 @@ Application de gestion d'un réseau de deux médiathèques, développée pour le
 Procédure complète, dépannage et notes de sécurité : [`INSTALL.md`](INSTALL.md).
 
 ```bash
+cp .env.example .env
 docker compose up -d --build
 docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
 docker compose exec php php bin/console doctrine:fixtures:load --no-interaction

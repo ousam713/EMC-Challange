@@ -292,3 +292,20 @@ La base de test est `mediatheque_test`, créée par `docker/mysql/init/01-test-d
 2. Rédaction de `INSTALL.md` : prérequis, démarrage, variables, accès, comptes, commandes, tests, planification, dépannage, sécurité.
 3. Mise à jour du `README.md` (niveau 5 terminé, lien vers `INSTALL.md`, compte d'assertions).
 4. Suite complète dans Docker : 64 tests et 239 assertions.
+
+## 2026-12-01 — Hygiène des fichiers d'environnement
+
+### Décision 31 — Ne plus versionner les fichiers d'environnement locaux
+
+**Décision.** `.env` et `.env.dev` ne sont plus suivis par Git et sont ajoutés au `.gitignore`. Le modèle `.env.example` devient la référence à copier (`cp .env.example .env`). `.env.test` reste versionné car il ne contient que des valeurs de test.
+
+**Pourquoi.** Un fichier d'environnement est propre à chaque machine et peut contenir des secrets. Garder un modèle explicite évite les fuites tout en conservant une installation reproductible.
+
+**Conséquence.** Pour un nouveau clone, l'entrypoint Docker crée `.env` depuis `.env.example` au démarrage et `docker-compose.yml` injecte `APP_SECRET` et `DATABASE_URL`. La CI copie également `.env.example` vers `.env` avant les lints et les tests. Hors Docker, il faut créer `.env` à partir de `.env.example`.
+
+## Journal du 2026-12-01 — hygiène des fichiers d'environnement
+
+1. Retrait de `.env` et `.env.dev` de l'index Git, ajout au `.gitignore`.
+2. `.env.example` complété : `APP_ENV`, `APP_SECRET`, `DATABASE_URL`, variables Docker.
+3. Valeur par défaut `APP_SECRET` ajoutée dans `docker-compose.yml`.
+4. `INSTALL.md` et `README.md` mis à jour (`cp .env.example .env`).

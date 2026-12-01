@@ -42,8 +42,11 @@ Les ports suivants doivent être libres sur la machine hôte : **8080** (HTTP) e
 # 1. Se placer dans le dépôt
 cd mediatheque
 
-# 2. (Facultatif) Personnaliser les variables locales
-cp .env.example .env.local
+# 2. Environnement local (non versionné)
+#    Docker crée .env depuis .env.example au démarrage du conteneur PHP.
+#    Hors Docker, le créer manuellement :
+cp .env.example .env
+#    Adapter ensuite .env, ou créer .env.local pour vos surcharges
 
 # 3. Construire les images et démarrer les services
 docker compose up -d --build
@@ -91,13 +94,17 @@ Certains comptes de démonstration sont désactivés : leur connexion est volont
 
 ## Variables d'environnement
 
-Le fichier `.env` contient les valeurs par défaut. `.env.local` (non versionné) les surcharge. Les variables réelles de l'environnement restent prioritaires.
+Le fichier `.env` **n'est pas versionné** : il reste propre à chaque machine. Il est créé automatiquement depuis `.env.example` au démarrage du conteneur PHP, ou manuellement hors Docker. `.env.local` (non versionné) le surcharge. Les variables réelles de l'environnement restent prioritaires.
+
+```bash
+cp .env.example .env
+```
 
 | Variable | Rôle | Valeur par défaut Docker |
 |---|---|---|
 | `APP_ENV` | Environnement Symfony | `dev` |
 | `APP_DEBUG` | Mode debug | `1` |
-| `APP_SECRET` | Secret applicatif | à changer via `.env.local` |
+| `APP_SECRET` | Secret applicatif | `dev-only-change-me` (surcharger en local) |
 | `MYSQL_DATABASE` | Nom de la base | `mediatheque` |
 | `MYSQL_USER` | Utilisateur MySQL | `app` |
 | `MYSQL_PASSWORD` | Mot de passe MySQL | `app` |
