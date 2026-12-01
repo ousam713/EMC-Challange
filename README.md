@@ -103,6 +103,18 @@ La suite couvre les transitions d'entités, les calculs de prêt, les services m
 
 L'intégration continue GitHub Actions (`.github/workflows/ci.yml`) rejoue les lints Symfony/Twig/YAML et PHPUnit sur MySQL 8 à chaque push ou pull request vers `main` et `develop`.
 
+## Tests de charge et supervision
+
+Des scénarios [k6](https://k6.io) couvrent la charge normale, le stress et les pics de trafic sur les parcours de lecture (catalogue, fiches, espaces adhérent et bibliothécaire). Les tests sont en lecture seule et donc rejouables.
+
+```bash
+k6 run k6/load-test.js
+k6 run k6/stress-test.js
+k6 run k6/spike-test.js
+```
+
+Les résultats se visualisent dans Grafana via InfluxDB : la stack (Docker Compose) et un dashboard prêt à l'emploi sont fournis dans `monitoring/`. Détails et commandes dans [`k6/README.md`](k6/README.md) et [`monitoring/README.md`](monitoring/README.md).
+
 ## Installation
 
 L'application se lance intégralement avec Docker Compose (PHP-FPM, Nginx, MySQL 8). La procédure détaillée — prérequis, variables, tests, tâches planifiées, dépannage et sécurité — est décrite dans [`INSTALL.md`](INSTALL.md).
@@ -114,6 +126,8 @@ L'application se lance intégralement avec Docker Compose (PHP-FPM, Nginx, MySQL
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — journal daté des décisions et réponses aux questions du sujet.
 - [`docs/USE_CASES.md`](docs/USE_CASES.md) — parcours de bout en bout, variantes et diagrammes d'état.
 - [`docs/GitFlow.md`](docs/GitFlow.md) — organisation des branches et convention de commits.
+- [`k6/README.md`](k6/README.md) — scénarios de charge, stress et pic avec k6.
+- [`monitoring/README.md`](monitoring/README.md) — supervision InfluxDB + Grafana et dashboard.
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — intégration continue GitHub Actions.
 
 ## Commandes utiles
