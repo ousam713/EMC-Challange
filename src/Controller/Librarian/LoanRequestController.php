@@ -30,12 +30,14 @@ class LoanRequestController extends AbstractController
     {
         $status = (string) $request->query->get('status', '');
         $library = $this->libraryRepository->find($request->query->getInt('library'));
+        $q = (string) $request->query->get('q', '');
 
         return $this->render('front/librarian/requests/index.html.twig', [
-            'requests' => $this->loanRequestRepository->findForIndex($status, $library),
+            'requests' => $this->loanRequestRepository->findForIndex($status, $library, $q),
             'libraries' => $this->libraryRepository->findActive(),
             'status' => $status,
             'libraryId' => $library?->getId() ?? 0,
+            'q' => $q,
         ]);
     }
 

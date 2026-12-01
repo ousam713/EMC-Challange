@@ -17,6 +17,23 @@
         <button type="submit">Créer</button>
     </form>
 
+    <form class="filters" method="get" action="{{ path('librarian_transfers_index') }}">
+        <input type="text" name="q" value="{{ q }}" placeholder="Code exemplaire, note">
+        <select name="status">
+            <option value="">Tous les statuts</option>
+            {% for value in ['requested', 'approved', 'in_transit', 'received', 'cancelled'] %}
+                <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ value }}</option>
+            {% endfor %}
+        </select>
+        <select name="library">
+            <option value="">Toutes les bibliothèques</option>
+            {% for library in libraries %}
+                <option value="{{ library.id }}" {% if library.id == libraryId %}selected{% endif %}>{{ library.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filtrer</button>
+    </form>
+
     {% if transfers is empty %}
         <div class="empty">Aucun transfert.</div>
     {% else %}

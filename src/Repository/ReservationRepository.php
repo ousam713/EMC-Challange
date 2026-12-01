@@ -105,14 +105,24 @@ class ReservationRepository extends ServiceEntityRepository
     /**
      * @return list<Reservation>
      */
-    public function findForClient(User $client): array
+    public function findForClient(User $client, ?string $status = null, ?string $q = null): array
     {
-        return $this->createQueryBuilder('r')
+        $qb = $this->createQueryBuilder('r')
             ->andWhere('r.client = :client')
             ->setParameter('client', $client)
-            ->orderBy('r.reservedAt', 'DESC')
-            ->getQuery()
-            ->getResult();
+            ->orderBy('r.reservedAt', 'DESC');
+
+        if (null !== $status && '' !== $status) {
+            $qb->andWhere('r.status = :status')->setParameter('status', $status);
+        }
+
+        if (null !== $q && '' !== trim($q)) {
+            $qb->join('r.edition', 'e')
+                ->andWhere('e.title LIKE :q')
+                ->setParameter('q', '%'.trim($q).'%');
+        }
+
+        return $qb->getQuery()->getResult();
     }
 
     /**
@@ -174,7 +184,7 @@ class ReservationRepository extends ServiceEntityRepository
     /**
      * @return list<Reservation>
      */
-    public function findForIndex(?string $status = null, ?Library $library = null): array
+    public function findForIndex(?string $status = null, ?Library $library = null, ?string $q = null): array
     {
         $qb = $this->createQueryBuilder('r')
             ->join('r.client', 'u')
@@ -187,6 +197,11 @@ class ReservationRepository extends ServiceEntityRepository
 
         if (null !== $library) {
             $qb->andWhere('r.library = :library')->setParameter('library', $library);
+        }
+
+        if (null !== $q && '' !== trim($q)) {
+            $qb->andWhere('e.title LIKE :q OR u.firstName LIKE :q OR u.lastName LIKE :q OR u.email LIKE :q')
+                ->setParameter('q', '%'.trim($q).'%');
         }
 
         return $qb->getQuery()->getResult();

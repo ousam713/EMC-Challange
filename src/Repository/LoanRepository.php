@@ -65,10 +65,11 @@ class LoanRepository extends ServiceEntityRepository
     /**
      * @return list<Loan>
      */
-    public function findForIndex(?string $status = null, ?Library $library = null): array
+    public function findForIndex(?string $status = null, ?Library $library = null, ?string $q = null): array
     {
         $qb = $this->createQueryBuilder('l')
             ->join('l.copy', 'c')
+            ->join('c.edition', 'e')
             ->join('l.client', 'u')
             ->orderBy('l.borrowedAt', 'DESC');
 
@@ -78,6 +79,11 @@ class LoanRepository extends ServiceEntityRepository
 
         if (null !== $library) {
             $qb->andWhere('l.pickupLibrary = :library')->setParameter('library', $library);
+        }
+
+        if (null !== $q && '' !== trim($q)) {
+            $qb->andWhere('e.title LIKE :q OR u.firstName LIKE :q OR u.lastName LIKE :q OR u.email LIKE :q OR c.inventoryCode LIKE :q')
+                ->setParameter('q', '%'.trim($q).'%');
         }
 
         return $qb->getQuery()->getResult();

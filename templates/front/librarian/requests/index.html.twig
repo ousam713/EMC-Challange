@@ -6,6 +6,7 @@
     <h1>Demandes d'emprunt</h1>
 
     <form class="filters" method="get" action="{{ path('librarian_requests_index') }}">
+        <input type="text" name="q" value="{{ q }}" placeholder="Titre, adhérent, email">
         <select name="status">
             <option value="">Tous les statuts</option>
             {% for value in ['pending', 'approved', 'rejected', 'borrowed', 'returned', 'overdue', 'canceled'] %}
