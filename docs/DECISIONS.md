@@ -265,3 +265,30 @@ La base de test est `mediatheque_test`, créée par `docker/mysql/init/01-test-d
 4. Ajout des écrans bibliothécaire (unitaire, aperçu, lot) et des liens depuis le catalogue.
 5. Tests du client avec `MockHttpClient`, du service d'import et des accès/formulaires.
 6. Suite complète : 64 tests et 228 assertions ; un test ignoré en CLI locale sans `intl`.
+
+## 2026-12-01 — Niveau 5 : livraison Docker et installation
+
+### Décision 28 — Docker Compose comme unique prérequis
+
+**Décision.** La livraison fournit trois services (`nginx`, `php`, `mysql`) démarrés par `docker compose up`, sans installation locale de PHP, Composer ou MySQL.
+
+**Pourquoi.** Le correcteur doit pouvoir lancer le projet sur une machine vierge en quelques commandes. L'environnement est identique au développement et à l'intégration continue (PHP 8.3, MySQL 8).
+
+### Décision 29 — Conteneurs durcis et base non exposée publiquement
+
+**Décision.** Les conteneurs s'exécutent en `read_only` lorsque c'est possible, avec `cap_drop: ALL`, `no-new-privileges` et des `tmpfs` pour les écritures temporaires. Nginx et MySQL ne sont publiés que sur `127.0.0.1`.
+
+**Pourquoi.** La démonstration se fait en local ; exposer MySQL sur toutes les interfaces ou donner des privilèges inutiles n'apporte rien. Ces réglages réduisent la surface d'attaque sans gêner l'usage.
+
+### Décision 30 — `INSTALL.md` comme source de vérité opérationnelle
+
+**Décision.** Toute la procédure (prérequis, variables, migrations, fixtures, tests, tâches planifiées, dépannage) est centralisée dans `INSTALL.md`, et le `README.md` y renvoie.
+
+**Pourquoi.** Le sujet demande explicitement un `INSTALL.md` ; un document unique évite la divergence entre plusieurs guides et documente aussi les cas d'erreur courants.
+
+## Journal du 2026-12-01 — niveau 5
+
+1. Vérification du démarrage complet de la pile Docker (Nginx, PHP-FPM, MySQL) et de l'accès aux espaces.
+2. Rédaction de `INSTALL.md` : prérequis, démarrage, variables, accès, comptes, commandes, tests, planification, dépannage, sécurité.
+3. Mise à jour du `README.md` (niveau 5 terminé, lien vers `INSTALL.md`, compte d'assertions).
+4. Suite complète dans Docker : 64 tests et 239 assertions.
