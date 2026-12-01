@@ -25,13 +25,18 @@ class LoanRequestController extends AbstractController
     }
 
     #[Route('/client/requests', name: 'client_requests_index', methods: ['GET'])]
-    public function index(): Response
+    public function index(Request $request): Response
     {
         /** @var User $user */
         $user = $this->getUser();
 
+        $status = (string) $request->query->get('status', '');
+        $q = (string) $request->query->get('q', '');
+
         return $this->render('front/client/requests/index.html.twig', [
-            'requests' => $this->loanRequestRepository->findForClient($user),
+            'requests' => $this->loanRequestRepository->findForClient($user, $status, $q),
+            'status' => $status,
+            'q' => $q,
         ]);
     }
 

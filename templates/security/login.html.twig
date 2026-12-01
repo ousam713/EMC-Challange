@@ -4,15 +4,28 @@
 
 {% block stylesheets %}
     <style>
-        body { margin: 0; background: #f4f1ea; font-family: system-ui, sans-serif; color: #2c2c2c; }
+        :root {
+            --ink: #1F2933;
+            --paper: #FAF6EF;
+            --surface: #FFFFFF;
+            --primary: #9A3412;
+            --primary-hover: #7C2D12;
+            --muted: #6B7280;
+            --border: #C9C1B2;
+            --danger: #B91C1C;
+            --danger-bg: #FEE2E2;
+        }
+        body { margin: 0; background: var(--paper); font-family: system-ui, sans-serif; color: var(--ink); }
         .login-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
-        .login-card { width: 100%; max-width: 380px; background: #fff; padding: 2rem; border-radius: 1rem; box-shadow: 0 20px 40px rgba(0, 0, 0, .08); }
-        .login-card h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
-        .login-card p { margin: 0 0 1.5rem; color: #6b6b6b; }
+        .login-card { width: 100%; max-width: 380px; background: var(--surface); padding: 2rem; border-top: 3px solid var(--primary); border-radius: 8px; box-shadow: 0 20px 40px rgba(31, 41, 51, .08); }
+        .login-card h1 { font-family: Georgia, "Times New Roman", serif; margin: 0 0 .25rem; font-size: 1.6rem; }
+        .login-card p { margin: 0 0 1.5rem; color: var(--muted); }
         label { display: block; margin-bottom: .35rem; font-weight: 600; font-size: .9rem; }
-        input[type=email], input[type=password] { width: 100%; box-sizing: border-box; padding: .7rem .8rem; margin-bottom: 1rem; border: 1px solid #d8d2c6; border-radius: .5rem; font-size: 1rem; }
-        button { width: 100%; padding: .8rem; border: 0; border-radius: .5rem; background: #2f5d50; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
-        .alert { margin-bottom: 1rem; padding: .75rem; border-radius: .5rem; background: #fdecea; color: #a12622; font-size: .9rem; }
+        input[type=email], input[type=password] { width: 100%; box-sizing: border-box; padding: .7rem .8rem; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; background: var(--surface); color: var(--ink); }
+        input[type=email]:focus, input[type=password]:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+        button { width: 100%; padding: .8rem; border: 1px solid var(--primary); border-radius: 8px; background: var(--primary); color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
+        button:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+        .alert { margin-bottom: 1rem; padding: .75rem; border-radius: 8px; background: var(--danger-bg); color: var(--danger); font-size: .9rem; }
     </style>
 {% endblock %}
 

@@ -25,7 +25,8 @@ class SettingCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Réglage')
             ->setEntityLabelInPlural('Réglages')
             ->setPageTitle(Crud::PAGE_INDEX, 'Réglages généraux')
-            ->setDefaultSort(['id' => 'ASC']);
+            ->setDefaultSort(['id' => 'ASC'])
+            ->setSearchFields(['currency']);
     }
 
     public function configureActions(Actions $actions): Actions

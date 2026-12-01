@@ -24,7 +24,8 @@ class EditionContributionCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Contribution')
             ->setEntityLabelInPlural('Contributions')
             ->setPageTitle(Crud::PAGE_INDEX, 'Contributions')
-            ->setDefaultSort(['edition' => 'ASC', 'position' => 'ASC']);
+            ->setDefaultSort(['edition' => 'ASC', 'position' => 'ASC'])
+            ->setSearchFields(['edition.title', 'author.name']);
     }
 
     public function configureFields(string $pageName): iterable

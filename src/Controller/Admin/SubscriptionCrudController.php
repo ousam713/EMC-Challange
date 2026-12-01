@@ -25,7 +25,8 @@ class SubscriptionCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Abonnement')
             ->setEntityLabelInPlural('Abonnements')
             ->setPageTitle(Crud::PAGE_INDEX, 'Abonnements')
-            ->setDefaultSort(['startsAt' => 'DESC']);
+            ->setDefaultSort(['startsAt' => 'DESC'])
+            ->setSearchFields(['client.email', 'client.lastName', 'plan.name']);
     }
 
     public function configureFields(string $pageName): iterable

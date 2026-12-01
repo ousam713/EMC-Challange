@@ -24,7 +24,8 @@ class LibraryCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Bibliothèque')
             ->setEntityLabelInPlural('Bibliothèques')
             ->setPageTitle(Crud::PAGE_INDEX, 'Bibliothèques')
-            ->setDefaultSort(['name' => 'ASC']);
+            ->setDefaultSort(['name' => 'ASC'])
+            ->setSearchFields(['code', 'name', 'address']);
     }
 
     public function configureFields(string $pageName): iterable
