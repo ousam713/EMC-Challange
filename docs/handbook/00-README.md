@@ -30,6 +30,7 @@ des transferts d'exemplaires entre les deux sites.
 | `06-architecture-and-services.md` | Organisation du code, services, transactions, sécurité, Docker. |
 | `07-fixtures-and-tests.md` | Données de démonstration, stratégie de test, checklist de recette. |
 | `08-decisions-and-build-journey.md` | Décisions structurantes, ordre de construction, limites et suite. |
+| `09-concurrence.md` | Comment les accès concurrents sont gérés : transactions, verrous pessimistes, gardes d'état, limites. |
 
 ---
 
