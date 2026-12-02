@@ -76,7 +76,7 @@ class DashboardController extends AbstractDashboardController
 
         yield MenuItem::section('Circulation');
         yield MenuItem::linkTo(LoanRequestCrudController::class, 'Demandes d’emprunt', 'fa fa-inbox');
-        yield MenuItem::linkTo(LoanCrudController::class, 'Prêts', 'fa fa-hand-holding-book');
+        yield MenuItem::linkTo(LoanCrudController::class, 'Prêts', 'fa fa-book-open-reader');
         yield MenuItem::linkTo(ReservationCrudController::class, 'Réservations', 'fa fa-clock');
         yield MenuItem::linkTo(PenaltyCrudController::class, 'Pénalités', 'fa fa-coins');
         yield MenuItem::linkTo(TransferCrudController::class, 'Transferts', 'fa fa-truck-fast');
