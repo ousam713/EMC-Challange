@@ -63,6 +63,8 @@ docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
 
 L'application est ensuite disponible sur <http://127.0.0.1:8080>.
 
+> **Les étapes 5 et 6 sont obligatoires pour obtenir les données de démonstration.** `docker compose up` seul démarre l'application avec une base vide : sans migration, aucune table n'existe ; sans fixtures, le catalogue et les comptes de démonstration sont absents.
+
 > Sur Linux, si des erreurs de permissions apparaissent sur `var/`, reconstruire en passant l'UID/GID de l'utilisateur courant :
 >
 > ```bash
@@ -153,6 +155,8 @@ docker compose logs -f php
 
 La base de test `mediatheque_test` est créée automatiquement au premier démarrage de MySQL par le script `docker/mysql/init/01-test-database.sql`.
 
+En environnement `test`, Doctrine ajoute automatiquement le suffixe `_test` au nom de base (`config/packages/doctrine.yaml`, `dbname_suffix`). Les tests utilisent donc `mediatheque_test`, jamais la base de démonstration `mediatheque`. Chaque classe de test recrée le schéma et insère ses propres données (`tests/Support/DatabaseTestCase.php`), sans dépendre des fixtures.
+
 ```bash
 # Suite de tests complète dans Docker (environnement recommandé)
 docker compose exec -e APP_ENV=test php php bin/phpunit
@@ -167,6 +171,8 @@ docker compose exec php composer validate --no-check-publish
 ```
 
 Résultat attendu dans Docker : **64 tests, 239 assertions**, verts.
+
+Les tests n'écrivent pas dans la base de démonstration : lancer PHPUnit n'efface pas les données chargées à l'étape 6 et ne nécessite pas de recharger les fixtures ensuite.
 
 L'intégration continue GitHub Actions (`.github/workflows/ci.yml`) rejoue les mêmes vérifications sur MySQL 8 à chaque push ou pull request vers `main` et `develop`.
 
