@@ -25,7 +25,7 @@ class LoanController extends AbstractController
     public function index(Request $request): Response
     {
         $status = (string) $request->query->get('status', '');
-        $library = $this->libraryRepository->find($request->query->getInt('library'));
+        $library = $this->libraryRepository->find((int) filter_var($request->query->get('library', 0), FILTER_VALIDATE_INT));
         $q = (string) $request->query->get('q', '');
 
         return $this->render('front/librarian/loans/index.html.twig', [
