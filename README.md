@@ -55,6 +55,12 @@ L'adhérent dispose de son espace personnel ; le back-office des comptes, formul
 
 > Identifiants de démonstration uniquement. En production, changez les mots de passe et ne versionnez jamais de secrets réels.
 
+## Aperçu par rôle
+
+| Administrateur (`/admin`) | Bibliothécaire (`/librarian/dashboard`) | Adhérent (`/client/dashboard`) |
+|---|---|---|
+| ![Tableau de bord administrateur](docs/screenshots/admin-dashboard.png) | ![Tableau de bord bibliothécaire](docs/screenshots/librarian-dashboard.png) | ![Tableau de bord adhérent](docs/screenshots/client-dashboard.png) |
+
 ## Ce qui fonctionne au niveau 1
 
 - Catalogue : œuvres, éditions, exemplaires, auteurs, contributions, éditeurs, catégories et étiquettes.
@@ -129,6 +135,8 @@ L'application se lance intégralement avec Docker Compose (PHP-FPM, Nginx, MySQL
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — journal daté des décisions et réponses aux questions du sujet.
 - [`docs/USE_CASES.md`](docs/USE_CASES.md) — parcours de bout en bout, variantes et diagrammes d'état.
 - [`docs/GitFlow.md`](docs/GitFlow.md) — organisation des branches et convention de commits.
+- [`docs/QA_AUDIT.md`](docs/QA_AUDIT.md) — audit des performances et des parcours par rôle.
+- [`tests/README.md`](tests/README.md) — organisation et exécution de la suite de tests.
 - [`k6/README.md`](k6/README.md) — scénarios de charge, stress et pic avec k6.
 - [`monitoring/README.md`](monitoring/README.md) — supervision InfluxDB + Grafana et dashboard.
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — intégration continue GitHub Actions.
