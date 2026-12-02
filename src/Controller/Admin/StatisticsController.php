@@ -16,7 +16,7 @@ class StatisticsController extends AbstractController
     #[IsGranted('ROLE_ADMIN')]
     public function index(Request $request, StatisticsService $statisticsService, LibraryRepository $libraryRepository): Response
     {
-        $library = $libraryRepository->find($request->query->getInt('library'));
+        $library = $libraryRepository->find((int) filter_var($request->query->get('library', 0), FILTER_VALIDATE_INT));
 
         $from = $this->parseDate((string) $request->query->get('from', ''), new \DateTimeImmutable('-1 year'));
         $to = $this->parseDate((string) $request->query->get('to', ''), new \DateTimeImmutable('+1 day'));
