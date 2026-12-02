@@ -138,7 +138,8 @@ critique du rendu.
    ou un plafond pourrait dériver légèrement. La file est recalculée par `recomputeQueue()`.
 5. **Aucun test de concurrence.** Les tests couvrent les règles métier séquentiellement
    (`tests/Unit`, `tests/Service`, `tests/Feature`), mais pas l'exécution réellement parallèle de
-   deux transactions.
+   deux transactions. Les scénarios **k6** sont en lecture seule : ils mesurent la charge mais ne
+   provoquent pas d'écritures concurrentes et ne remplacent donc pas un test de verrou.
 
 ---
 

@@ -4,7 +4,8 @@
 
 Le sujet demande des **données de démonstration réalistes** (quelques centaines de documents,
 adhérents, prêts en cours et passés) et des **tests automatisés** sur les règles. Ce fichier décrit
-les deux, ainsi que la recette manuelle.
+les deux, ainsi que la recette manuelle. La tenue en charge est couverte séparément par des
+scénarios **k6** (section 3.8).
 
 ---
 
@@ -94,7 +95,9 @@ docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
 
 ## 3. Stratégie de test
 
-PHPUnit 12, base MySQL 8 (`mediatheque_test`), quatre couches complémentaires.
+PHPUnit 12, base MySQL 8 (`mediatheque_test`), cinq couches complémentaires (unitaire, service,
+fonctionnelle, HTTP, commandes). Les tests de charge k6 s'ajoutent à cette pyramide (section 3.8)
+mais ne remplacent pas les tests de règles.
 
 ### 3.1 Infrastructure
 
@@ -188,6 +191,42 @@ PHPUnit 12, base MySQL 8 (`mediatheque_test`), quatre couches complémentaires.
 | Statistiques | `...::testStatisticsCountRotationAndMostBorrowed` |
 | Accès par rôle | `SecurityAndAccessTest` |
 
+### 3.8 Tests de charge — k6
+
+La performance n'est pas vérifiée par PHPUnit mais par trois scénarios [k6](https://k6.io), en
+**lecture seule** (connexion, catalogue, fiches, tableaux de bord, autocomplétion) : aucune donnée
+métier n'est créée, donc les exécutions sont rejouables.
+
+| Script | Profil | Objectif |
+|---|---|---|
+| `k6/load-test.js` | modèle ouvert : 8 it/s anonymes, 3 it/s adhérents, 1 it/s bibliothécaires | trafic attendu ; seuils erreurs < 1 %, p95 < 1 s, p99 < 2 s, checks > 99 %. |
+| `k6/stress-test.js` | modèle fermé : paliers 50 → 100 → 200 VUs | monter jusqu'au point de rupture ; seuils assouplis (erreurs < 10 %, p95 < 3 s). |
+| `k6/spike-test.js` | 5 → 150 VUs en 5 s, maintien 1 min | vérifier la reprise après un pic. |
+
+Points techniques utiles à citer :
+
+- les parcours sont répartis entre anonyme, adhérent et bibliothécaire (`k6/lib/journeys.js`,
+  routage `__VU % 10`) ;
+- les cookies de session sont capturés après `POST /login` puis réappliqués à chaque itération
+  (`k6/lib/auth.js`), sinon les pages protégées répondent `302` vers `/login` ;
+- le `POST /login` envoie `Origin`/`Referer` pour satisfaire la protection CSRF « same-origin » ;
+- les mesures de référence sont faites en profil `prod` (`docker-compose.prod.yml`), car le mode
+  `dev` gonfle les latences (p95 ~11 s contre ~300 ms en `prod`) ;
+- chaque exécution écrit un résumé dans `k6/logs/<scénario>.summary.json` ; les journaux
+  `before`/`after` sont conservés.
+
+Résultats de référence (machine 4 vCPU, ~7,6 Gio de RAM) :
+
+| Scénario | `checks` avant → après | `http_req_failed` avant → après | p95 avant → après |
+|---|---|---|---|
+| load | 35,51 % → **100 %** | 0 % → **0 %** | 11,14 s → **295 ms** |
+| stress | 66,25 % → **98,79 %** | 0 % → 2,18 % | 13,46 s → **949 ms** |
+| spike | 68,06 % → **98,76 %** | 0 % → 3,11 % | 16,99 s → **1,249 s** |
+
+Les actions de réglage (PHP-FPM `pm.max_children = 20`, opcache figé, keepalive/gzip Nginx) et le
+détail complet sont dans `k6-test.md`. Le monitoring InfluxDB + Grafana est optionnel
+(`monitoring/README.md`).
+
 ---
 
 ## 4. Lancer les tests
@@ -222,6 +261,14 @@ php bin/console lint:yaml config
 composer validate --no-check-publish
 ```
 
+Tests de charge (application démarrée et fixtures chargées, idéalement en profil `prod`) :
+
+```bash
+k6 run k6/load-test.js
+k6 run k6/stress-test.js
+k6 run k6/spike-test.js
+```
+
 ---
 
 ## 5. Intégration continue
@@ -237,7 +284,9 @@ composer validate --no-check-publish
 7. `php bin/phpunit`.
 
 La CI reproduit donc MySQL 8 comme en production et bloque une régression sur les branches
-principales.
+principales. Les tests **k6 ne sont pas exécutés en CI** : ils demandent l'application démarrée, les
+fixtures chargées et une machine dédiée pour des chiffres stables ; ils restent une vérification
+manuelle documentée.
 
 ---
 
@@ -260,13 +309,17 @@ principales.
     doublon ; importer un lot mixte → rapport par ISBN.
 13. Consulter `/admin/statistics` avec et sans filtre de site.
 14. Vérifier qu'un compte désactivé ne peut pas se connecter.
-15. `docker compose up` + `INSTALL.md` sur une machine vierge.
+15. Relancer la pile avec `docker-compose.prod.yml`, charger les fixtures, lancer
+    `k6 run k6/load-test.js` et vérifier les seuils (checks > 99 %, erreurs < 1 %).
+16. `docker compose up` + `INSTALL.md` sur une machine vierge.
 
 ---
 
 ## 7. Ce que la suite ne couvre pas (assumé)
 
-- Pas de test de charge ni de test navigateur (pas de Selenium/Playwright).
+- Pas de test navigateur (pas de Selenium/Playwright).
+- Les tests de charge k6 sont en **lecture seule** : ils ne couvrent pas les écritures concurrentes
+  (deux approbations simultanées du dernier exemplaire, par exemple).
 - Pas de test d'export Excel (fonctionnalité reportée).
 - Pas de test de l'interface EasyAdmin au-delà de l'onboarding d'un adhérent.
 - La couverture vise les **règles** et les **parcours critiques**, pas le rendu visuel.

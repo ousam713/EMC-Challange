@@ -104,9 +104,11 @@ Open Library est une **proposition**, jamais une source de vérité :
 | Réservation FIFO | `reserved_at ASC, id ASC` + `queue_position` | Ordre équitable, position lisible en interface. |
 | Horloge injectée | `ClockInterface` | Tests de retard/expiration déterministes. |
 | Open Library | Interface + DTO + mapper | API remplaçable, test sans réseau. |
+| Tests de charge | k6 + profil `prod` | Mesurer latence et erreurs dans des conditions réalistes, pas en `dev`. |
+| Monitoring | InfluxDB 1.8 + Grafana | Visualiser les métriques k6 sans service payant, dashboard versionné. |
 | Back-office | EasyAdmin | Écrans CRUD complets en peu de temps, sans réinventer les formulaires. |
 | Front | Twig + CSS simple | Pas de dépendance front, focus sur les règles et les tests. |
-| Livraison | Docker Compose + `INSTALL.md` | Une seule commande, environnement identique à la CI. |
+| Livraison | Docker Compose + profils `dev`/`prod` + `INSTALL.md` | Une seule commande, environnement identique à la CI ; le profil `prod` sert aux mesures. |
 
 ### Décisions de détail à connaître
 
@@ -167,6 +169,20 @@ Le projet a suivi les niveaux du sujet, en gardant l'application démontrable à
    `README.md`.
 6. Hygiène : `.env` et `.env.dev` ne sont plus versionnés ; `.env.example` devient la référence.
 
+### 2026-12-02 — Performance, tests de charge et monitoring
+
+1. Écriture des scénarios k6 `load` / `stress` / `spike`, en **lecture seule** (connexion, catalogue,
+   fiches, tableaux de bord, autocomplétion).
+2. Correction de la persistance de session (cookies réappliqués par itération) et des en-têtes
+   `Origin`/`Referer` exigés par la protection CSRF « same-origin ».
+3. Ajout du profil `prod` (`docker-compose.prod.yml`), réglage de PHP-FPM (`pm.max_children = 20`),
+   opcache figé et Nginx (keepalive, gzip, cache statique).
+4. Mesures avant/après en `dev` puis `prod` : `load` passe de ~11 s à ~300 ms de p95, checks 100 % ;
+   `stress`/`spike` documentent le point de rupture (p99 = 60 s sous surcharge volontaire).
+5. Conservation des journaux et résumés JSON dans `k6/logs/` ; ajout du monitoring InfluxDB +
+   Grafana avec dashboard k6.
+6. Documentation : `k6-test.md`, `k6/README.md`, `monitoring/README.md` et ce manuel.
+
 ### Branches et commits
 
 Le dépôt suit un flux de type Git Flow, avec des branches conservées :
@@ -187,6 +203,11 @@ main
     ├── feature/level-5-docker-install
     ├── feature/ui-theme-and-search
     ├── feature/github-actions-ci
+    ├── feature/load-tests-k6
+    ├── feature/grafana-monitoring
+    ├── feature/k6-test
+    ├── docs/load-testing-monitoring
+    ├── docs/concurrency
     └── fix/...
 ```
 
@@ -205,7 +226,8 @@ de vues et de documentation), jamais de source de vérité. La démarche a consi
 2. **imposer** les conventions du dépôt (architecture en couches, enums, exceptions dédiées,
    transactions, CSRF) dans les consignes ;
 3. **vérifier** chaque incrément par les tests (`php bin/phpunit`), les lints
-   (`lint:container`, `lint:twig`, `lint:yaml`) et la CI ;
+   (`lint:container`, `lint:twig`, `lint:yaml`), la CI et, pour la performance, les scénarios k6
+   rejoués en profil `prod` ;
 4. **corriger ou refuser** ce qui ne respectait pas les règles — l'exemple le plus net est
    l'abonnement créé automatiquement, ajouté puis retiré après revue ;
 5. **tracer** les décisions et les allers-retours dans `docs/DECISIONS.md` et dans l'historique Git.
@@ -229,9 +251,10 @@ Par ordre de priorité :
 4. **Pagination serveur** des listes de demandes, prêts, réservations et transferts.
 5. **Notifications** de réservation prête et de retard (mailer + file).
 6. **API REST** en lecture pour le catalogue, si un client mobile est envisagé.
-7. **Tests supplémentaires** : charge sur la file, tests d'interface EasyAdmin, couverture des
-   stats par site.
-8. **Performance** : revue des N+1 sur les listes, index supplémentaires si le volume augmente.
+7. **Tests supplémentaires** : test de concurrence réel (deux connexions en parallèle), interface
+   EasyAdmin, couverture des stats par site.
+8. **Performance** : revue des N+1 sur les listes, index supplémentaires si le volume augmente,
+   scénarios k6 d'écriture (une fois la concurrence d'écriture testée).
 
 ---
 
@@ -245,4 +268,6 @@ Par ordre de priorité :
 - Des transferts qui excluent l'exemplaire de la disponibilité.
 - Un import Open Library prudent (aperçu, confirmation, conflits, rapport par ISBN).
 - Des tests sur les règles et les parcours, une CI sur MySQL, une livraison Docker reproductible.
+- Des tests de charge k6 (load/stress/spike) et un monitoring InfluxDB/Grafana, mesurés en profil
+  `prod` pour des chiffres représentatifs.
 - Des limites assumées et documentées plutôt que cachées.

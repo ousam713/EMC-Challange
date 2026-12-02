@@ -28,6 +28,8 @@ doctrine:
 when@test:
     doctrine:
         dbal:
+            # Isole les tests de la base de démonstration : "mediatheque" devient
+            # "mediatheque_test". Créée par docker/mysql/init/01-test-database.sql.
             # "TEST_TOKEN" is typically set by ParaTest
             dbname_suffix: '_test%env(default::TEST_TOKEN)%'
 

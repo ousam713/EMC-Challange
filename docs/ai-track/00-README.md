@@ -11,7 +11,7 @@ d'emprunt, des prêts, des retours, des prolongations, une file de réservation,
 des transferts d'exemplaires entre les deux sites.
 
 > Tout ce qui est décrit ici correspond au code livré dans `src/`, `templates/`, `tests/`,
-> `config/` et `docker/`. Les fichiers `docs/MODELE.md`, `docs/DECISIONS.md` et
+> `k6/`, `monitoring/`, `config/` et `docker/`. Les fichiers `docs/MODELE.md`, `docs/DECISIONS.md` et
 > `docs/USE_CASES.md` restent les documents de référence du rendu ; ce manuel les remet en
 > perspective pour l'oral.
 
@@ -31,6 +31,9 @@ des transferts d'exemplaires entre les deux sites.
 | `07-fixtures-and-tests.md` | Données de démonstration, stratégie de test, checklist de recette. |
 | `08-decisions-and-build-journey.md` | Décisions structurantes, ordre de construction, limites et suite. |
 | `09-concurrence.md` | Comment les accès concurrents sont gérés : transactions, verrous pessimistes, gardes d'état, limites. |
+
+La **performance** et la **supervision** sont détaillées hors de ce dossier dans `k6-test.md`,
+`k6/README.md` et `monitoring/README.md` ; le fichier `07` en donne la synthèse.
 
 ---
 
@@ -60,11 +63,13 @@ consulte les statistiques.
 | ORM / schéma | Doctrine ORM 3.8 + migrations |
 | Back-office | EasyAdmin 5 |
 | Front | Twig + HTML/CSS simple |
-| Tests | PHPUnit 12 |
+| Tests automatisés | PHPUnit 12 (unitaires, services, parcours, HTTP, commandes) |
+| Tests de charge | k6 (scénarios `load`, `stress`, `spike`) |
 | Données de démo | DoctrineFixturesBundle + Faker |
 | API externe | Open Library via `symfony/http-client` |
-| Livraison | Docker Compose : Nginx + PHP-FPM + MySQL |
-| CI | GitHub Actions (lints + PHPUnit sur MySQL 8) |
+| Livraison | Docker Compose : Nginx + PHP-FPM + MySQL, profils `dev` et `prod` |
+| Supervision | k6 → InfluxDB 1.8 → Grafana (dashboard « k6 - Médiathèque ») |
+| CI | GitHub Actions (lints + PHPUnit sur MySQL 8 ; k6 lancé hors CI) |
 
 ---
 
@@ -78,7 +83,11 @@ Le sujet est cumulatif. Voici la correspondance entre les niveaux et le code.
 | **2** | Faire respecter les règles | Services de circulation transactionnels, transitions d'état protégées par les entités, file FIFO, prolongations conditionnelles, pénalités idempotentes, transferts, commandes planifiées, tests. |
 | **3** | En faire un produit | Connexion par rôle, espace adhérent, espace bibliothécaire, catalogue avec recherche et filtres, statistiques par période et par site, tableaux de bord. |
 | **4** | S'ouvrir au monde | Open Library derrière une interface `BookMetadataProvider`, aperçu puis confirmation, import unitaire et par lot avec rapport par ISBN. |
-| **5** | Livrer | `docker compose up`, entrypoint, `INSTALL.md`, `README.md`, CI. |
+| **5** | Livrer | `docker compose up`, entrypoint, `INSTALL.md`, `README.md`, CI, profil `prod` et monitoring. |
+
+En complément des niveaux, les **tests de charge k6** (load, stress, spike) et le **monitoring
+InfluxDB/Grafana** vérifient la tenue en performance ; ils sont documentés dans
+`k6-test.md`, `k6/README.md`, `monitoring/README.md` et le fichier `07` de ce manuel.
 
 ---
 
@@ -138,14 +147,19 @@ Le sujet est cumulatif. Voici la correspondance entre les niveaux et le code.
 - Transfert d'un exemplaire d'un site à l'autre avec indisponibilité pendant le transport.
 - Import Open Library (aperçu puis confirmation) et import par lot avec rapport.
 - Statistiques : rotation, plus empruntés, jamais empruntés, activité par site.
+- Tests de charge k6 : `load` vert (checks 100 %, 0 % d'erreur, p95 ≈ 300 ms en profil `prod`) ;
+  `stress`/`spike` exécutés, seuils documentés et résumés JSON conservés dans `k6/logs/`.
+- Monitoring : lancer un test avec `--out influxdb=...` et lire le dashboard « k6 - Médiathèque »
+  dans Grafana.
+- Bascule `dev` ↔ `prod` avec `docker-compose.prod.yml` (PHP-FPM, opcache et Nginx réglés).
 - `docker compose up` + `INSTALL.md` sur une machine vierge.
 
 ---
 
 ## 8. Limites connues (à assumer à l'oral)
 
-Ces points sont documentés dans `docs/USE_CASES.md` et `docs/DECISIONS.md` ; ils montrent une
-lecture critique du rendu plutôt qu'un oubli.
+Ces points sont documentés dans `docs/USE_CASES.md`, `docs/DECISIONS.md` et `k6-test.md` ; ils
+montrent une lecture critique du rendu plutôt qu'un oubli.
 
 1. **Pénalités** : une pénalité impayée bloque bien les emprunts, mais il n'existe pas encore
    d'écran pour la marquer payée ou graciée (`PenaltyService::settle()` / `waive()` existent sans
@@ -158,6 +172,9 @@ lecture critique du rendu plutôt qu'un oubli.
    tant que le transfert n'est pas réceptionné ; c'est volontaire (on ne prête pas un exemplaire
    absent).
 5. **Export Excel** : reporté ; les statistiques sont affichées à l'écran.
+6. **Tests de charge en lecture seule** : les scénarios k6 n'écrivent pas de données métier et ne
+   provoquent donc pas de concurrence d'écriture ; les verrous pessimistes sont couverts par revue
+   de code, pas par un test parallèle.
 
 ---
 
@@ -174,8 +191,13 @@ lecture critique du rendu plutôt qu'un oubli.
 | Données de démonstration | `src/DataFixtures/AppFixtures.php` |
 | Vues | `templates/front/`, `templates/admin/`, `templates/security/` |
 | Tests | `tests/Unit`, `tests/Service`, `tests/Feature`, `tests/Command`, `tests/Controller` |
+| Tests de charge | `k6/` (scénarios + `lib/` + `logs/`), `k6-test.md`, `k6/README.md` |
+| Monitoring | `monitoring/` (InfluxDB + Grafana, dashboard k6) |
+| Profil prod / performance | `docker-compose.prod.yml`, `docker/php/www.conf`, `docker/php/php-prod.ini`, `docker/nginx/default.conf` |
 | Livraison | `docker/`, `docker-compose.yml`, `INSTALL.md` |
 | CI | `.github/workflows/ci.yml` |
+| Audit qualité / captures | `docs/QA_AUDIT.md`, `docs/screenshots/` |
+| Journal des décisions / branches | `docs/DECISIONS.md`, `docs/GitFlow.md` |
 
 ---
 
