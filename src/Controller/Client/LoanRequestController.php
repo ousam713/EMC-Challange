@@ -32,11 +32,16 @@ class LoanRequestController extends AbstractController
 
         $status = (string) $request->query->get('status', '');
         $q = (string) $request->query->get('q', '');
+        $page = max(1, (int) filter_var($request->query->get('page', 1), FILTER_VALIDATE_INT));
+        $perPage = 10;
+        $paginator = $this->loanRequestRepository->paginateForClient($user, $status, $q, $page, $perPage);
 
         return $this->render('front/client/requests/index.html.twig', [
-            'requests' => $this->loanRequestRepository->findForClient($user, $status, $q),
+            'requests' => iterator_to_array($paginator),
             'status' => $status,
             'q' => $q,
+            'currentPage' => $page,
+            'nbPages' => (int) ceil(count($paginator) / $perPage),
         ]);
     }
 

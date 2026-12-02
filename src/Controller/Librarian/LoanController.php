@@ -27,13 +27,18 @@ class LoanController extends AbstractController
         $status = (string) $request->query->get('status', '');
         $library = $this->libraryRepository->find((int) filter_var($request->query->get('library', 0), FILTER_VALIDATE_INT));
         $q = (string) $request->query->get('q', '');
+        $page = max(1, (int) filter_var($request->query->get('page', 1), FILTER_VALIDATE_INT));
+        $perPage = 20;
+        $paginator = $this->loanRepository->paginateForIndex($status, $library, $q, $page, $perPage);
 
         return $this->render('front/librarian/loans/index.html.twig', [
-            'loans' => $this->loanRepository->findForIndex($status, $library, $q),
+            'loans' => iterator_to_array($paginator),
             'libraries' => $this->libraryRepository->findActive(),
             'status' => $status,
             'libraryId' => $library?->getId() ?? 0,
             'q' => $q,
+            'currentPage' => $page,
+            'nbPages' => (int) ceil(count($paginator) / $perPage),
         ]);
     }
 

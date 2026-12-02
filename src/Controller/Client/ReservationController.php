@@ -31,11 +31,16 @@ class ReservationController extends AbstractController
 
         $status = (string) $request->query->get('status', '');
         $q = (string) $request->query->get('q', '');
+        $page = max(1, (int) filter_var($request->query->get('page', 1), FILTER_VALIDATE_INT));
+        $perPage = 10;
+        $paginator = $this->reservationRepository->paginateForClient($user, $status, $q, $page, $perPage);
 
         return $this->render('front/client/reservations/index.html.twig', [
-            'reservations' => $this->reservationRepository->findForClient($user, $status, $q),
+            'reservations' => iterator_to_array($paginator),
             'status' => $status,
             'q' => $q,
+            'currentPage' => $page,
+            'nbPages' => (int) ceil(count($paginator) / $perPage),
         ]);
     }
 

@@ -29,13 +29,18 @@ class ReservationController extends AbstractController
         $status = (string) $request->query->get('status', '');
         $library = $this->libraryRepository->find((int) filter_var($request->query->get('library', 0), FILTER_VALIDATE_INT));
         $q = (string) $request->query->get('q', '');
+        $page = max(1, (int) filter_var($request->query->get('page', 1), FILTER_VALIDATE_INT));
+        $perPage = 20;
+        $paginator = $this->reservationRepository->paginateForIndex($status, $library, $q, $page, $perPage);
 
         return $this->render('front/librarian/reservations/index.html.twig', [
-            'reservations' => $this->reservationRepository->findForIndex($status, $library, $q),
+            'reservations' => iterator_to_array($paginator),
             'libraries' => $this->libraryRepository->findActive(),
             'status' => $status,
             'libraryId' => $library?->getId() ?? 0,
             'q' => $q,
+            'currentPage' => $page,
+            'nbPages' => (int) ceil(count($paginator) / $perPage),
         ]);
     }
 
