@@ -41,16 +41,19 @@ Ouvrir ensuite :
 - Espace bibliothécaire : <http://127.0.0.1:8080/librarian/dashboard>
 - Back-office : <http://127.0.0.1:8080/admin>
 
-### Comptes de démonstration
+### Accès de démonstration (évaluation)
 
-| Rôle | Email | Mot de passe |
-|---|---|---|
-| Administrateur | `admin@mediatheque.test` | `password` |
-| Bibliothécaire | `librarian1@mediatheque.test` | `password` |
-| Bibliothécaire | `librarian2@mediatheque.test` | `password` |
-| Adhérent | `client006@mediatheque.test` | `password` |
+Comptes créés par les fixtures (`doctrine:fixtures:load`), mot de passe unique `password` :
 
-Les adhérents disposent de leur espace personnel ; le back-office des comptes, formules et réglages reste réservé au rôle administrateur. Certains comptes de démonstration sont désactivés : la connexion est alors refusée.
+| Rôle | Email | Mot de passe | Espace |
+|---|---|---|---|
+| Administrateur | `admin@mediatheque.test` | `password` | `/admin` |
+| Bibliothécaire | `librarian1@mediatheque.test` | `password` | `/librarian/dashboard` |
+| Adhérent | `client006@mediatheque.test` | `password` | `/client/dashboard` |
+
+L'adhérent dispose de son espace personnel ; le back-office des comptes, formules et réglages reste réservé au rôle administrateur. Les comptes `client001` à `client005` sont volontairement désactivés : leur connexion est refusée pour illustrer la règle « adhésion active ».
+
+> Identifiants de démonstration uniquement. En production, changez les mots de passe et ne versionnez jamais de secrets réels.
 
 ## Ce qui fonctionne au niveau 1
 

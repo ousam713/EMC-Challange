@@ -81,16 +81,17 @@ L'application est ensuite disponible sur <http://127.0.0.1:8080>.
 
 ## Comptes de démonstration
 
-Les données de démonstration (`doctrine:fixtures:load`) créent les comptes suivants. Le mot de passe est identique pour tous : `password`.
+Les données de démonstration (`doctrine:fixtures:load`) créent les comptes suivants, à destination des évaluateurs. Le mot de passe est identique pour tous : `password`.
 
-| Rôle | Email |
-|---|---|
-| Administrateur | `admin@mediatheque.test` |
-| Bibliothécaire | `librarian1@mediatheque.test` |
-| Bibliothécaire | `librarian2@mediatheque.test` |
-| Adhérent | `client006@mediatheque.test` |
+| Rôle | Email | Mot de passe | Espace |
+|---|---|---|---|
+| Administrateur | `admin@mediatheque.test` | `password` | `/admin` |
+| Bibliothécaire | `librarian1@mediatheque.test` | `password` | `/librarian/dashboard` |
+| Adhérent | `client006@mediatheque.test` | `password` | `/client/dashboard` |
 
-Certains comptes de démonstration sont désactivés : leur connexion est volontairement refusée pour illustrer la règle « adhésion active ».
+Les comptes `client001` à `client005` sont désactivés : leur connexion est volontairement refusée pour illustrer la règle « adhésion active ».
+
+> Identifiants de démonstration uniquement. En production, changez les mots de passe et ne versionnez jamais de secrets réels.
 
 ## Variables d'environnement
 
