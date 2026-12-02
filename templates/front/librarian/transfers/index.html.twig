@@ -73,4 +73,11 @@
             </tbody>
         </table>
     {% endif %}
+
+    {% include 'front/_partials/pagination.html.twig' with {
+        currentPage: currentPage,
+        nbPages: nbPages,
+        route: app.request.attributes.get('_route'),
+        params: {q: q, status: status, library: libraryId},
+    } %}
 {% endblock %}

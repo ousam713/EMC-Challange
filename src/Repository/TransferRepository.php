@@ -7,6 +7,8 @@ use App\Entity\Library;
 use App\Entity\Transfer;
 use App\Enum\TransferStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -39,6 +41,20 @@ class TransferRepository extends ServiceEntityRepository
      */
     public function findForIndex(?Library $library = null, ?string $status = null, ?string $q = null): array
     {
+        return $this->createForIndexQueryBuilder($library, $status, $q)->getQuery()->getResult();
+    }
+
+    public function paginateForIndex(?Library $library, ?string $status, ?string $q, int $page, int $perPage): Paginator
+    {
+        $query = $this->createForIndexQueryBuilder($library, $status, $q)->getQuery()
+            ->setFirstResult(max(0, ($page - 1) * $perPage))
+            ->setMaxResults($perPage);
+
+        return new Paginator($query, fetchJoinCollection: false);
+    }
+
+    private function createForIndexQueryBuilder(?Library $library, ?string $status, ?string $q): QueryBuilder
+    {
         $qb = $this->createQueryBuilder('t')
             ->leftJoin('t.copy', 'c')
             ->orderBy('t.requestedAt', 'DESC')
@@ -58,7 +74,7 @@ class TransferRepository extends ServiceEntityRepository
                 ->setParameter('q', '%'.trim($q).'%');
         }
 
-        return $qb->getQuery()->getResult();
+        return $qb;
     }
 
     public function countActive(?Library $library = null): int

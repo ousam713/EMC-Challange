@@ -1,11 +1,31 @@
 {% if nbPages > 1 %}
+    {% set start = max(1, currentPage - 2) %}
+    {% set end = min(nbPages, currentPage + 2) %}
     <nav class="pagination">
-        {% for pageNumber in 1..nbPages %}
+        {% if currentPage > 1 %}
+            <a href="{{ path(route, params|merge({page: currentPage - 1})) }}" rel="prev">‹ Précédent</a>
+        {% endif %}
+
+        {% if start > 1 %}
+            <a href="{{ path(route, params|merge({page: 1})) }}">1</a>
+            {% if start > 2 %}<span class="ellipsis">…</span>{% endif %}
+        {% endif %}
+
+        {% for pageNumber in start..end %}
             {% if pageNumber == currentPage %}
                 <span class="active">{{ pageNumber }}</span>
             {% else %}
                 <a href="{{ path(route, params|merge({page: pageNumber})) }}">{{ pageNumber }}</a>
             {% endif %}
         {% endfor %}
+
+        {% if end < nbPages %}
+            {% if end < nbPages - 1 %}<span class="ellipsis">…</span>{% endif %}
+            <a href="{{ path(route, params|merge({page: nbPages})) }}">{{ nbPages }}</a>
+        {% endif %}
+
+        {% if currentPage < nbPages %}
+            <a href="{{ path(route, params|merge({page: currentPage + 1})) }}" rel="next">Suivant ›</a>
+        {% endif %}
     </nav>
 {% endif %}
