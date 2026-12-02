@@ -210,9 +210,10 @@ de vues et de documentation), jamais de source de vérité. La démarche a consi
    l'abonnement créé automatiquement, ajouté puis retiré après revue ;
 5. **tracer** les décisions et les allers-retours dans `docs/DECISIONS.md` et dans l'historique Git.
 
-Les traces de prompts et de sessions sont conservées dans `docs/prompts with deepseek v4/`. Le point
-à raconter : l'IA accélère l'écriture, mais la valeur vient du découpage, des critères
-d'acceptation et de la vérification systématique.
+La démarche de construction, les décisions et les allers-retours sont consolidés dans ce manuel
+(`docs/handbook/`), dans `docs/DECISIONS.md` et dans l'historique Git : c'est la trace de référence
+du projet. Le point à raconter : l'IA accélère l'écriture, mais la valeur vient du découpage, des
+critères d'acceptation et de la vérification systématique.
 
 ---
 
