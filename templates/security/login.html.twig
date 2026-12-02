@@ -5,6 +5,8 @@
 {% block stylesheets %}
     <style>
         :root {
+            color-scheme: light;
+
             --ink: #1F2933;
             --paper: #FAF6EF;
             --surface: #FFFFFF;
@@ -16,24 +18,8 @@
             --danger: #B91C1C;
             --danger-bg: #FEE2E2;
         }
-        @media (prefers-color-scheme: dark) {
-            :root {
-                color-scheme: dark;
-                --ink: #E7E5E4;
-                --paper: #121212;
-                --surface: #1C1B19;
-                --primary: #FB923C;
-                --primary-hover: #FDBA74;
-                --on-primary: #1C1917;
-                --muted: #A8A29E;
-                --border: #4A453F;
-                --danger: #FCA5A5;
-                --danger-bg: #3B1717;
-            }
-            .login-card { box-shadow: 0 20px 40px rgba(0, 0, 0, .5); }
-        }
         body { margin: 0; background: var(--paper); font-family: system-ui, sans-serif; color: var(--ink); }
-        .login-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+        .login-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1.5rem; padding: 1rem; }
         .login-card { width: 100%; max-width: 380px; background: var(--surface); padding: 2rem; border-top: 3px solid var(--primary); border-radius: 8px; box-shadow: 0 20px 40px rgba(31, 41, 51, .08); }
         .login-card h1 { font-family: Georgia, "Times New Roman", serif; margin: 0 0 .25rem; font-size: 1.6rem; }
         .login-card p { margin: 0 0 1.5rem; color: var(--muted); }
@@ -43,6 +29,13 @@
         button { width: 100%; padding: .8rem; border: 1px solid var(--primary); border-radius: 8px; background: var(--primary); color: var(--on-primary); font-size: 1rem; font-weight: 600; cursor: pointer; }
         button:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
         .alert { margin-bottom: 1rem; padding: .75rem; border-radius: 8px; background: var(--danger-bg); color: var(--danger); font-size: .9rem; }
+        .login-help { width: 100%; max-width: 420px; background: var(--surface); padding: 1.5rem; border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: 8px; box-shadow: 0 20px 40px rgba(31, 41, 51, .08); }
+        .login-help h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.1rem; margin: 0 0 .75rem; }
+        .login-help ul { margin: 0 0 1rem; padding-left: 1.1rem; }
+        .login-help li { margin-bottom: .6rem; font-size: .9rem; }
+        .login-help code { background: #F3EEE4; color: var(--ink); padding: .05rem .3rem; border-radius: 4px; font-size: .85em; }
+        .login-help .hint { margin: 0 0 .75rem; color: var(--muted); font-size: .85rem; }
+        .login-help .hint:last-child { margin-bottom: 0; }
     </style>
 {% endblock %}
 
@@ -66,5 +59,20 @@
 
             <button type="submit">Se connecter</button>
         </form>
+
+        <aside class="login-help">
+            <h2>Accès évaluateurs</h2>
+            <p class="hint">Mot de passe commun : <code>password</code></p>
+            <ul>
+                <li><strong>Administrateur</strong><br><code>admin@mediatheque.test</code> — back-office <code>/admin</code></li>
+                <li><strong>Bibliothécaire</strong><br><code>librarian1@mediatheque.test</code> — espace professionnel <code>/librarian/dashboard</code></li>
+                <li><strong>Adhérent</strong><br><code>client006@mediatheque.test</code> — espace personnel <code>/client/dashboard</code></li>
+            </ul>
+            <p class="hint">
+                Pour comprendre l’architecture, les rôles et les parcours métier,
+                suivez <code>docs/USE_CASES.md</code>. Les comptes <code>client001</code> à
+                <code>client005</code> sont volontairement désactivés (règle d’adhésion active).
+            </p>
+        </aside>
     </div>
 {% endblock %}
