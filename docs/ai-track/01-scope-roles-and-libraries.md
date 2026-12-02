@@ -208,7 +208,8 @@ Chaque commande accepte `--dry-run` et est idempotente.
 - import Open Library à l'unité et par lot ;
 - statistiques à l'écran ;
 - Docker Compose et `INSTALL.md` ;
-- tests unitaires, de service, fonctionnels HTTP et de commandes.
+- tests unitaires, de service, fonctionnels HTTP et de commandes ;
+- tests de charge k6 (load, stress, spike) et monitoring InfluxDB/Grafana.
 
 **Hors périmètre (assumé) :**
 

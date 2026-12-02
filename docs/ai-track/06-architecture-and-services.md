@@ -85,6 +85,17 @@ config/
 └── services.yaml
 ```
 
+Racine du dépôt (exploitation et qualité) :
+
+```
+docker/                  # Dockerfiles dev/prod, entrypoint, config php-fpm et nginx
+docker-compose.yml       # pile dev : php-fpm + nginx + mysql
+docker-compose.prod.yml  # override prod : APP_ENV=prod, image mediatheque-php:prod
+k6/                      # scénarios load/stress/spike, helpers et logs
+k6-test.md               # guide détaillé des tests de charge
+monitoring/              # InfluxDB 1.8 + Grafana + dashboard k6
+```
+
 ---
 
 ## 3. Responsabilité des services
@@ -275,6 +286,41 @@ Points de durcissement :
 
 `docker compose up -d --build` puis migrations et fixtures suffisent (voir `INSTALL.md`).
 
+### 10.1 Profil `prod` et performance
+
+`docker-compose.prod.yml` est un **override** de la pile dev, utilisé pour les tests de charge :
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+- image PHP cible `prod` (`APP_ENV=prod`, `APP_DEBUG=0`), distincte de l'image dev ;
+- `docker/php/www.conf` : `pm.max_children = 20` (le défaut de l'image, 5, sature vers ~12 req/s),
+  `pm.max_requests = 500` ;
+- `docker/php/php-prod.ini` : opcache figé (`validate_timestamps = 0`), caches agrandis ;
+- `docker/nginx/default.conf` : keepalive FastCGI, gzip, cache des fichiers statiques ;
+- l'entrypoint exécute `cache:warmup --env=prod` au démarrage.
+
+Ces réglages expliquent l'écart mesuré par k6 entre `dev` (p95 ~11 s) et `prod` (~300 ms sur le
+scénario `load`). Le détail des scénarios et des résultats est dans `k6-test.md` et le fichier `07`.
+
+### 10.2 Monitoring k6 — InfluxDB + Grafana
+
+Le dossier `monitoring/` fournit une pile optionnelle :
+
+```
+k6 ──(InfluxDB line protocol)──▶ InfluxDB 1.8 ──(InfluxQL)──▶ Grafana
+```
+
+- `monitoring/docker-compose.yml` démarre InfluxDB (base `k6`, authentification désactivée en
+  local) ;
+- `monitoring/start-grafana.sh` lance Grafana avec le provisioning du dépôt ;
+- le dashboard « k6 - Médiathèque » affiche VUs, requêtes/s, latences p50/p95/p99, erreurs, checks
+  et réponses par statut ;
+- lancement : `k6 run --out influxdb=http://127.0.0.1:8086/k6 k6/load-test.js`.
+
+La sortie InfluxDB est dépréciée dans k6 v2 ; les résumés JSON de `k6/logs/` restent la référence.
+
 ---
 
 ## 11. Intégration continue
@@ -288,7 +334,8 @@ Points de durcissement :
 5. lance PHPUnit.
 
 La CI reproduit donc l'environnement de production (MySQL 8) et empêche une régression d'atteindre
-les branches principales.
+les branches principales. Les tests **k6 ne sont pas dans la CI** : ils demandent la pile démarrée
+et sont lancés manuellement (voir `k6-test.md`).
 
 ---
 
@@ -302,6 +349,8 @@ les branches principales.
 6. Statistiques, sécurité par rôles et voters.
 7. Import Open Library (DTO, interface, client, mapper, service, écrans) et tests.
 8. Commandes planifiées, CI, `INSTALL.md`, durcissement Docker.
+9. Tests de charge k6 (load/stress/spike), profil `prod`, réglages PHP-FPM/opcache/Nginx et
+   monitoring InfluxDB + Grafana.
 
 Cet ordre suit les niveaux du sujet et garantit qu'à chaque étape l'application reste démontrable :
 le modèle et le back-office d'abord, les règles ensuite, le produit, puis l'ouverture externe et la
