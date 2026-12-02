@@ -41,16 +41,25 @@ Ouvrir ensuite :
 - Espace bibliothécaire : <http://127.0.0.1:8080/librarian/dashboard>
 - Back-office : <http://127.0.0.1:8080/admin>
 
-### Comptes de démonstration
+### Accès de démonstration (évaluation)
 
-| Rôle | Email | Mot de passe |
+Comptes créés par les fixtures (`doctrine:fixtures:load`), mot de passe unique `password` :
+
+| Rôle | Email | Mot de passe | Espace |
+|---|---|---|---|
+| Administrateur | `admin@mediatheque.test` | `password` | `/admin` |
+| Bibliothécaire | `librarian1@mediatheque.test` | `password` | `/librarian/dashboard` |
+| Adhérent | `client006@mediatheque.test` | `password` | `/client/dashboard` |
+
+L'adhérent dispose de son espace personnel ; le back-office des comptes, formules et réglages reste réservé au rôle administrateur. Les comptes `client001` à `client005` sont volontairement désactivés : leur connexion est refusée pour illustrer la règle « adhésion active ».
+
+> Identifiants de démonstration uniquement. En production, changez les mots de passe et ne versionnez jamais de secrets réels.
+
+## Aperçu par rôle
+
+| Administrateur (`/admin`) | Bibliothécaire (`/librarian/dashboard`) | Adhérent (`/client/dashboard`) |
 |---|---|---|
-| Administrateur | `admin@mediatheque.test` | `password` |
-| Bibliothécaire | `librarian1@mediatheque.test` | `password` |
-| Bibliothécaire | `librarian2@mediatheque.test` | `password` |
-| Adhérent | `client006@mediatheque.test` | `password` |
-
-Les adhérents disposent de leur espace personnel ; le back-office des comptes, formules et réglages reste réservé au rôle administrateur. Certains comptes de démonstration sont désactivés : la connexion est alors refusée.
+| ![Tableau de bord administrateur](docs/screenshots/admin-dashboard.png) | ![Tableau de bord bibliothécaire](docs/screenshots/librarian-dashboard.png) | ![Tableau de bord adhérent](docs/screenshots/client-dashboard.png) |
 
 ## Ce qui fonctionne au niveau 1
 
@@ -126,6 +135,8 @@ L'application se lance intégralement avec Docker Compose (PHP-FPM, Nginx, MySQL
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — journal daté des décisions et réponses aux questions du sujet.
 - [`docs/USE_CASES.md`](docs/USE_CASES.md) — parcours de bout en bout, variantes et diagrammes d'état.
 - [`docs/GitFlow.md`](docs/GitFlow.md) — organisation des branches et convention de commits.
+- [`docs/QA_AUDIT.md`](docs/QA_AUDIT.md) — audit des performances et des parcours par rôle.
+- [`tests/README.md`](tests/README.md) — organisation et exécution de la suite de tests.
 - [`k6/README.md`](k6/README.md) — scénarios de charge, stress et pic avec k6.
 - [`monitoring/README.md`](monitoring/README.md) — supervision InfluxDB + Grafana et dashboard.
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — intégration continue GitHub Actions.

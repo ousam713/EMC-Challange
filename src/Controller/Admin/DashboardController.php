@@ -20,6 +20,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\ColorScheme;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -56,6 +57,7 @@ class DashboardController extends AbstractDashboardController
     {
         return Dashboard::new()
             ->setTitle('Médiathèque — Back-office')
+            ->setDefaultColorScheme(ColorScheme::LIGHT)
             ->renderContentMaximized();
     }
 
@@ -76,7 +78,7 @@ class DashboardController extends AbstractDashboardController
 
         yield MenuItem::section('Circulation');
         yield MenuItem::linkTo(LoanRequestCrudController::class, 'Demandes d’emprunt', 'fa fa-inbox');
-        yield MenuItem::linkTo(LoanCrudController::class, 'Prêts', 'fa fa-hand-holding-book');
+        yield MenuItem::linkTo(LoanCrudController::class, 'Prêts', 'fa fa-book-open-reader');
         yield MenuItem::linkTo(ReservationCrudController::class, 'Réservations', 'fa fa-clock');
         yield MenuItem::linkTo(PenaltyCrudController::class, 'Pénalités', 'fa fa-coins');
         yield MenuItem::linkTo(TransferCrudController::class, 'Transferts', 'fa fa-truck-fast');

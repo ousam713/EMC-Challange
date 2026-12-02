@@ -59,9 +59,9 @@ class CatalogueController extends AbstractController
     private function renderCatalogue(Request $request): Response
     {
         $q = $request->query->get('q');
-        $libraryId = $request->query->getInt('library');
-        $categoryId = $request->query->getInt('category');
-        $page = max(1, $request->query->getInt('page', 1));
+        $libraryId = (int) filter_var($request->query->get('library', 0), FILTER_VALIDATE_INT);
+        $categoryId = (int) filter_var($request->query->get('category', 0), FILTER_VALIDATE_INT);
+        $page = max(1, (int) filter_var($request->query->get('page', 1), FILTER_VALIDATE_INT));
 
         $library = $libraryId > 0 ? $this->libraryRepository->find($libraryId) : null;
         $category = $categoryId > 0 ? $this->categoryRepository->find($categoryId) : null;

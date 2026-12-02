@@ -8,6 +8,8 @@ use App\Entity\LoanRequest;
 use App\Entity\User;
 use App\Enum\RequestStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -41,6 +43,16 @@ class LoanRequestRepository extends ServiceEntityRepository
      */
     public function findForClient(User $client, ?string $status = null, ?string $q = null): array
     {
+        return $this->createForClientQueryBuilder($client, $status, $q)->getQuery()->getResult();
+    }
+
+    public function paginateForClient(User $client, ?string $status, ?string $q, int $page, int $perPage): Paginator
+    {
+        return $this->paginate($this->createForClientQueryBuilder($client, $status, $q), $page, $perPage);
+    }
+
+    private function createForClientQueryBuilder(User $client, ?string $status, ?string $q): QueryBuilder
+    {
         $qb = $this->createQueryBuilder('r')
             ->andWhere('r.client = :client')
             ->setParameter('client', $client)
@@ -56,13 +68,23 @@ class LoanRequestRepository extends ServiceEntityRepository
                 ->setParameter('q', '%'.trim($q).'%');
         }
 
-        return $qb->getQuery()->getResult();
+        return $qb;
     }
 
     /**
      * @return list<LoanRequest>
      */
     public function findForIndex(?string $status = null, ?Library $library = null, ?string $q = null): array
+    {
+        return $this->createForIndexQueryBuilder($status, $library, $q)->getQuery()->getResult();
+    }
+
+    public function paginateForIndex(?string $status, ?Library $library, ?string $q, int $page, int $perPage): Paginator
+    {
+        return $this->paginate($this->createForIndexQueryBuilder($status, $library, $q), $page, $perPage);
+    }
+
+    private function createForIndexQueryBuilder(?string $status, ?Library $library, ?string $q): QueryBuilder
     {
         $qb = $this->createQueryBuilder('r')
             ->join('r.client', 'u')
@@ -82,7 +104,16 @@ class LoanRequestRepository extends ServiceEntityRepository
                 ->setParameter('q', '%'.trim($q).'%');
         }
 
-        return $qb->getQuery()->getResult();
+        return $qb;
+    }
+
+    private function paginate(QueryBuilder $qb, int $page, int $perPage): Paginator
+    {
+        $query = $qb->getQuery()
+            ->setFirstResult(max(0, ($page - 1) * $perPage))
+            ->setMaxResults($perPage);
+
+        return new Paginator($query, fetchJoinCollection: false);
     }
 
     /**

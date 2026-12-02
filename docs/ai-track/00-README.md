@@ -30,6 +30,7 @@ des transferts d'exemplaires entre les deux sites.
 | `06-architecture-and-services.md` | Organisation du code, services, transactions, sécurité, Docker. |
 | `07-fixtures-and-tests.md` | Données de démonstration, stratégie de test, checklist de recette. |
 | `08-decisions-and-build-journey.md` | Décisions structurantes, ordre de construction, limites et suite. |
+| `09-concurrence.md` | Comment les accès concurrents sont gérés : transactions, verrous pessimistes, gardes d'état, limites. |
 
 ---
 
@@ -175,3 +176,19 @@ lecture critique du rendu plutôt qu'un oubli.
 | Tests | `tests/Unit`, `tests/Service`, `tests/Feature`, `tests/Command`, `tests/Controller` |
 | Livraison | `docker/`, `docker-compose.yml`, `INSTALL.md` |
 | CI | `.github/workflows/ci.yml` |
+
+---
+
+## 10. Livrables de soumission
+
+Le rendu s'envoie à `pfe@educationmedia.ma` **avant la date limite**. Il comporte quatre pièces :
+
+| # | Livrable | Où / comment le produire |
+|---|---|---|
+| 1 | Lien du dépôt GitHub **public** | URL du dépôt (branche `develop` à jour). |
+| 2 | Sujet choisi | **Sujet 4 — Réseau de deux médiathèques** (voir `docs/USE_CASES.md`). |
+| 3 | Note conceptuelle d'une page (PDF) | Rédigée séparément ; s'appuyer sur `README.md` et `docs/USE_CASES.md` pour la synthèse. |
+| 4 | **Documentation de la démarche (bonus)** | `docs/ai-track/` — manuel d'architecture et de fonctionnement, lisible directement dans le dépôt. |
+
+Le point 4 est optionnel mais valorisé : il montre la démarche de construction, les décisions et les
+vérifications. Elle est consolidée dans `docs/ai-track/`, accessible depuis le dépôt public.

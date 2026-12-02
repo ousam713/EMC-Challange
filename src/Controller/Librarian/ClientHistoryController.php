@@ -23,12 +23,18 @@ class ClientHistoryController extends AbstractController
     public function index(Request $request): Response
     {
         $q = $request->query->get('q');
-        $active = $request->query->has('active') ? $request->query->getBoolean('active') : null;
+        $activeRaw = $request->query->get('active');
+        $active = (null === $activeRaw || '' === $activeRaw) ? null : filter_var($activeRaw, FILTER_VALIDATE_BOOL);
+        $page = max(1, (int) filter_var($request->query->get('page', 1), FILTER_VALIDATE_INT));
+        $perPage = 20;
+        $paginator = $this->userRepository->paginateClients($q, $active, $page, $perPage);
 
         return $this->render('front/librarian/clients/index.html.twig', [
-            'clients' => $this->userRepository->findClients($q, $active),
+            'clients' => iterator_to_array($paginator),
             'q' => $q,
             'active' => $active,
+            'currentPage' => $page,
+            'nbPages' => (int) ceil(count($paginator) / $perPage),
         ]);
     }
 

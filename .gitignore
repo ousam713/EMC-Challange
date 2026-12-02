@@ -16,6 +16,8 @@
 /.idea/
 /.vscode/
 /config/reference.php
+# Enregistrements d'écran des tests (volumineux) : à héberger hors dépôt.
+*.mp4
 ###< project ###
 
 ###> phpunit/phpunit ###

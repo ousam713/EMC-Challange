@@ -9,6 +9,8 @@ use App\Entity\User;
 use App\Enum\ReservationStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -107,6 +109,20 @@ class ReservationRepository extends ServiceEntityRepository
      */
     public function findForClient(User $client, ?string $status = null, ?string $q = null): array
     {
+        return $this->createForClientQueryBuilder($client, $status, $q)->getQuery()->getResult();
+    }
+
+    public function paginateForClient(User $client, ?string $status, ?string $q, int $page, int $perPage): Paginator
+    {
+        $query = $this->createForClientQueryBuilder($client, $status, $q)->getQuery()
+            ->setFirstResult(max(0, ($page - 1) * $perPage))
+            ->setMaxResults($perPage);
+
+        return new Paginator($query, fetchJoinCollection: false);
+    }
+
+    private function createForClientQueryBuilder(User $client, ?string $status, ?string $q): QueryBuilder
+    {
         $qb = $this->createQueryBuilder('r')
             ->andWhere('r.client = :client')
             ->setParameter('client', $client)
@@ -122,7 +138,7 @@ class ReservationRepository extends ServiceEntityRepository
                 ->setParameter('q', '%'.trim($q).'%');
         }
 
-        return $qb->getQuery()->getResult();
+        return $qb;
     }
 
     /**
@@ -186,6 +202,20 @@ class ReservationRepository extends ServiceEntityRepository
      */
     public function findForIndex(?string $status = null, ?Library $library = null, ?string $q = null): array
     {
+        return $this->createForIndexQueryBuilder($status, $library, $q)->getQuery()->getResult();
+    }
+
+    public function paginateForIndex(?string $status, ?Library $library, ?string $q, int $page, int $perPage): Paginator
+    {
+        $query = $this->createForIndexQueryBuilder($status, $library, $q)->getQuery()
+            ->setFirstResult(max(0, ($page - 1) * $perPage))
+            ->setMaxResults($perPage);
+
+        return new Paginator($query, fetchJoinCollection: false);
+    }
+
+    private function createForIndexQueryBuilder(?string $status, ?Library $library, ?string $q): QueryBuilder
+    {
         $qb = $this->createQueryBuilder('r')
             ->join('r.client', 'u')
             ->join('r.edition', 'e')
@@ -204,7 +234,7 @@ class ReservationRepository extends ServiceEntityRepository
                 ->setParameter('q', '%'.trim($q).'%');
         }
 
-        return $qb->getQuery()->getResult();
+        return $qb;
     }
 
     public function countByStatus(ReservationStatus $status, ?Library $library = null): int

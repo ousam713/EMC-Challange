@@ -8,6 +8,8 @@ use App\Entity\Loan;
 use App\Entity\User;
 use App\Enum\LoanStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -67,6 +69,20 @@ class LoanRepository extends ServiceEntityRepository
      */
     public function findForIndex(?string $status = null, ?Library $library = null, ?string $q = null): array
     {
+        return $this->createForIndexQueryBuilder($status, $library, $q)->getQuery()->getResult();
+    }
+
+    public function paginateForIndex(?string $status, ?Library $library, ?string $q, int $page, int $perPage): Paginator
+    {
+        $query = $this->createForIndexQueryBuilder($status, $library, $q)->getQuery()
+            ->setFirstResult(max(0, ($page - 1) * $perPage))
+            ->setMaxResults($perPage);
+
+        return new Paginator($query, fetchJoinCollection: false);
+    }
+
+    private function createForIndexQueryBuilder(?string $status, ?Library $library, ?string $q): QueryBuilder
+    {
         $qb = $this->createQueryBuilder('l')
             ->join('l.copy', 'c')
             ->join('c.edition', 'e')
@@ -86,7 +102,7 @@ class LoanRepository extends ServiceEntityRepository
                 ->setParameter('q', '%'.trim($q).'%');
         }
 
-        return $qb->getQuery()->getResult();
+        return $qb;
     }
 
     /**

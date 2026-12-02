@@ -5,6 +5,8 @@ namespace App\Repository;
 use App\Entity\User;
 use App\Enum\UserRole;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -22,6 +24,20 @@ class UserRepository extends ServiceEntityRepository
      */
     public function findClients(?string $q = null, ?bool $active = null): array
     {
+        return $this->createClientsQueryBuilder($q, $active)->getQuery()->getResult();
+    }
+
+    public function paginateClients(?string $q, ?bool $active, int $page, int $perPage): Paginator
+    {
+        $query = $this->createClientsQueryBuilder($q, $active)->getQuery()
+            ->setFirstResult(max(0, ($page - 1) * $perPage))
+            ->setMaxResults($perPage);
+
+        return new Paginator($query, fetchJoinCollection: false);
+    }
+
+    private function createClientsQueryBuilder(?string $q, ?bool $active): QueryBuilder
+    {
         $qb = $this->createQueryBuilder('u')
             ->andWhere('u.role = :role')
             ->setParameter('role', UserRole::CLIENT->value)
@@ -38,7 +54,7 @@ class UserRepository extends ServiceEntityRepository
             $qb->andWhere('u.isActive = :active')->setParameter('active', $active);
         }
 
-        return $qb->getQuery()->getResult();
+        return $qb;
     }
 
     /**
